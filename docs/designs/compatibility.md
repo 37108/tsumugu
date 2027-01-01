@@ -8,17 +8,18 @@ carrying compatibility code before users exist costs more than it protects.
 Everything below describes what the repository requires and enforces **today**.
 Where something is stated but not yet verified, that is said explicitly.
 
-The decision and its alternatives are recorded in
-[ADR 0001](../decisions/0001-runtime-and-package-compatibility.md).
+[ADR 1](../decisions/0001-runtime-and-package-compatibility.md) records the
+runtime baseline. [ADR 11](../decisions/0011-npm-and-vite-plus.md) covers
+development tools and package management.
 
 ## Node.js
 
-- npm で公開するパッケージは Node.js 24.0.0 以上をサポートします。
-- 開発とテストには Node.js 24.11 以降の 24 系または 26 以上が必要です。
-- CI では Node.js 24 系を使います。
+- Published packages support Node.js 24.0.0 and later.
+- Development and testing require Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
+- CI runs on Node.js 24.x.
 
-開発環境の下限は Vite+ の要件に合わせています。
-公開パッケージの実行時には Vite+ を読み込みません。
+Vite+ sets the minimum Node.js version for development. Published packages do
+not load Vite+ at runtime.
 
 ## Module format
 
@@ -41,14 +42,14 @@ require(esm) works: from esm
 If a real consumer appears that this does not cover, the decision can be
 revisited with evidence. Speculative dual publishing will not be added.
 
-## パッケージ管理
+## Package manager
 
-開発には npm 11.21.3 を使います。ルートの `packageManager` にバージョンを記録します。
-新しい依存関係を解決するときは公開から 21 日以上経過したバージョンだけを採用し、インストールスクリプトは実行しません。
-この設定はルートの `.npmrc` で管理します。
+The `packageManager` field in the root manifest specifies npm 11.21.3 for
+development. The root `.npmrc` disables install scripts and limits new dependency
+resolutions to versions published at least 21 days ago.
 
-CI は `npm ci` で `package-lock.json` の内容を再現します。依存関係を変更するときは
-`npm install` でロックファイルも更新します。
+CI runs `npm ci` to reproduce the versions in `package-lock.json`. When changing
+dependencies, run `npm install` and commit the updated lockfile.
 
 ## Operating systems
 
@@ -114,7 +115,7 @@ A policy that only exists in prose drifts. These are the mechanisms:
 | Rule                       | Mechanism                                | Effect                                                                         |
 | -------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
 | Minimum Node.js version    | `engines.node` plus `engine-strict=true` | `npm install` exits 1 on an older runtime                                      |
-| Pinned package manager     | `packageManager`                         | 開発に使う npm のバージョンを明記                                              |
+| Pinned package manager     | `packageManager`                         | records the npm version for contributors                                       |
 | ESM-only                   | `tests/compatibility.test.ts`            | fails if a package is not `"type": "module"` or exposes a CommonJS entry point |
 | Metadata matches this page | `tests/compatibility.test.ts`            | fails if the manifests and this document disagree                              |
 

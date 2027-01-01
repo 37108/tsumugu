@@ -1,29 +1,32 @@
-# 11. npm workspaces と Vite+ への移行
+# 11. Use npm workspaces and Vite+ for development and release builds
 
 - **Status:** Accepted
-- 日付は 2027-01-01
-- [ADR 1](0001-runtime-and-package-compatibility.md) のうち、開発環境とパッケージ管理の決定を更新する。
+- **Date:** 2027-01-01
+- **Supersedes:** The development tooling and package management decisions in [ADR 1](0001-runtime-and-package-compatibility.md).
 
-## 決定
+## Context
 
-- パッケージ管理と公開には npm を使う。パッケージ間の依存はバージョンを固定し、Changesets で一括更新する。
-- Vite+ の `vp check`、`vp test`、`vp pack` を使い、設定をルートの `vite.config.ts` にまとめる。
-- 公開パッケージは引き続き Node.js 24.0.0 以上で動作する ESM として配布する。
+Publishing relied on pnpm to replace `workspace:*` with version numbers when
+packing each package. A manual npm publish once left the protocol in a published
+manifest, which prevented users from installing the CLI.
 
-## 背景
+The lint rules require type information, and the tests exercise the built CLI.
+The build must also produce declarations for each public entry point.
 
-以前は公開時に pnpm が `workspace:*` をバージョンに変換していた。
-手動で npm から公開したときに変換されず、利用者が CLI をインストールできないことがあった。
-npm workspaces では内部依存に実際のバージョンを指定できるため、公開時の変換を省ける。
+## Decision
 
-静的チェックには型情報が必要で、テストはビルド済みの CLI を起動する。
-Vite+ に含まれる Oxlint は型情報を使った検査に対応し、`vp pack` は CLI と型定義を生成できる。
+- Use npm workspaces for installation and npm for publication. Pin dependencies
+  between published packages to exact versions and update them with Changesets.
+- Configure `vp check`, `vp test` and `vp pack` in the root `vite.config.ts`.
+- Continue to publish ESM packages for Node.js 24.0.0 and later.
 
-## 影響
+## Consequences
 
-開発環境には Vite+ が対応する Node.js が必要になる。
-公開パッケージに Vite+ は含めない。npm が依存先を上位に配置した場合に備え、
-MDX レンダラーは Preact とサーバー用レンダラーのインストール先を個別に解決する。
+The versions in each manifest are ready to publish without rewriting. npm can
+hoist Preact and its server renderer to different directories, so the MDX
+renderer resolves their installation paths separately.
 
-フォーマットや lint だけを移行する案も検討した。
-ビルドとテストにも共通の設定を使えるため、パッケージの出力形式を維持したまま Vite+ に統一した。
+Vite+ sets the minimum Node.js version for development. Published packages have
+no runtime dependency on Vite+. Using Vite+ for builds and tests as well as
+formatting and linting keeps the configuration in one place and preserves the
+existing output paths.

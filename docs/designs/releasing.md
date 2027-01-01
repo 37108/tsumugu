@@ -6,9 +6,9 @@ description: How Tsumugu's packages are versioned, published, and what pre-alpha
 
 ## What is published
 
-公開対象は `packages/` 以下の `tsumugu` と `tsumugu-*` です。
-`internal/` workspaces never are: they are development tooling, and a consumer
-installing a published package must never end up needing one.
+The release workflow publishes `tsumugu` and the `tsumugu-*` packages under
+`packages/`. The workspaces under `internal/` are private development tools.
+Published packages must never depend on them at runtime.
 
 `tests/workspace.test.ts` states the list of publishable packages explicitly, so
 a workspace that became publishable by accident fails the suite rather than
@@ -58,54 +58,63 @@ There is no other announcement channel yet. The changelog is the communication,
 which is one more reason changesets are written for the person upgrading rather
 than the person who made the change.
 
-## リリースの準備
+## Preparing a release
 
-1. 利用者に影響する変更には `npm run changeset` で変更内容とバージョンの上げ方を記録します。
-2. `main` にマージすると Changesets がバージョン更新用の PR を作成または更新します。
-3. PR で全パッケージのバージョン、内部依存、変更履歴、ロックファイルを確認します。
-4. バージョン更新用の PR をマージすると、リリース用のワークフローが検査後に npm へ公開します。
+1. For each user-visible change, run `npm run changeset` to record the release
+   note and the version bump.
+2. Merge the change into `main`. Changesets opens or updates a version pull request.
+3. Review the package versions, internal dependency versions, changelogs and
+   lockfile in that pull request.
+4. Merge the version pull request. The release workflow runs the checks and
+   publishes to npm.
 
-`npm run version-packages` は Changesets でバージョンを更新し、CLI が表示するバージョンを同期します。
-続けて `npm install --package-lock-only` で `package-lock.json` を更新します。
+`npm run version-packages` runs Changesets, synchronises the version displayed by
+the CLI and refreshes `package-lock.json` with `npm install --package-lock-only`.
 
-## npm の認証
+## npm authentication
 
-GitHub Actions の `release.yml` が npm の Trusted Publishing を使います。
-`id-token: write` で発行した OIDC トークンを使うため、GitHub の Secrets に `NPM_TOKEN` は不要です。
-公開したパッケージにはコミットとワークフローを示す provenance が付きます。
+The GitHub Actions workflow `release.yml` uses npm trusted publishing.
+The `id-token: write` permission lets the job request an OIDC token, so it
+needs no `NPM_TOKEN` secret. The provenance statement for each published package
+identifies the commit and workflow that produced it.
 
-### 新しいパッケージを追加するとき
+### Adding a package
 
-- バージョン更新用の PR をマージする前に、新しい名前を npm に登録します。
-- 初回に手動公開する場合はリポジトリのルートで `npm run check` を実行し、
-  認証済みの環境から対象を明示して `npm publish --workspace=<パッケージ名>` を実行します。
-- npm のパッケージ設定で `37108/tsumugu` の `release.yml` を Trusted Publisher に登録し、
-  直接公開する権限を有効にします。[npm の設定手順](https://docs.npmjs.com/trusted-publishers/)に従って初回の公開を確認します。
+- Register the new package name on npm before merging the version pull request.
+- If publishing the first version manually, run `npm run check` at the repository
+  root, sign in to npm and run `npm publish --workspace=<package-name>`.
+- In the package settings on npm, register `release.yml` in `37108/tsumugu` as
+  the trusted publisher and allow direct publishing. Follow
+  [npm's setup instructions](https://docs.npmjs.com/trusted-publishers/) to
+  verify the first publish.
 
-Changesets はパッケージごとに公開します。新しいパッケージだけが未登録だと、
-そのパッケージに依存する CLI をインストールできないことがあります。`0.4.0` では MDX レンダラーが未公開のまま CLI が公開されました。
-公開時の 404 は認証や Trusted Publisher の設定が原因でも発生します。
+Changesets publishes each package separately. In `0.4.0` the CLI went live
+before the MDX renderer was available, so users could not install the CLI.
+If npm returns a 404 during publication, check authentication and the trusted
+publisher settings for the affected package.
 
-`0.7.0` では手動で公開したパッケージの依存に `workspace:*` が残り、npm でインストールできませんでした。
-現在は内部依存に実際のバージョンを記載し、テストで参照先のバージョンと照合します。
+In `0.7.0` a manual release left `workspace:*` in published dependencies and
+broke npm installs. Manifests now specify exact versions, and the workspace
+tests compare each internal dependency with the version of its target package.
 
-## 公開前の検査
+## Prepublish checks
 
-`npm run release` は `vp run check` が成功した場合だけ `changeset publish` を実行します。
-`tests/packaging.test.ts` は各パッケージの `npm pack` の結果を検査します。
+`npm run release` runs `changeset publish` only after `vp run check` passes.
+For each tarball produced by `npm pack`, `tests/packaging.test.ts` verifies that
 
-- JavaScript と型定義が含まれていること
-- ソース、テスト、ビルドの中間ファイルが含まれていないこと
-- `exports` と `bin` が指すファイルがすべて存在すること
+- the tarball includes JavaScript and type declarations,
+- sources, tests and intermediate build files are absent, and
+- every path in `exports` and `bin` exists.
 
-## 依存関係と配布元
+## Dependencies and provenance
 
-`npm run sbom` は `@cyclonedx/cyclonedx-npm` で本番の依存関係を CycloneDX 1.7 形式の
-`sbom.cyclonedx.json` に出力します。npm 標準の SBOM は開発用と本番用の両方で使う
-`esbuild` などが `--omit=dev` で除外されたため、このツールを使っています。
-`tests/licenses.test.ts` が同じ出力を使ってライセンスを確認します。
+`npm run sbom` uses `@cyclonedx/cyclonedx-npm` to write production dependencies
+to `sbom.cyclonedx.json` in CycloneDX 1.7 format. The built-in `npm sbom` command
+with `--omit=dev` omitted packages such as `esbuild` that are used both in
+development and at runtime. The license checks in `tests/licenses.test.ts` use
+the same CycloneDX report.
 
-公開後の署名と provenance は `npm audit signatures` で検証できます。
+After publishing, run `npm audit signatures` to verify signatures and provenance.
 
 ## Maintainer checklist
 

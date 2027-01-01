@@ -116,19 +116,21 @@ readily as it records correct behaviour.
 
 There are no snapshot files yet.
 
-## カバレッジ
+## Coverage
 
-`npm run test:coverage` はビルド後に `vp test --coverage` を実行します。
-V8 で計測した結果をターミナルに表示し、`coverage/` に LCOV と HTML のレポートを生成します。
-計測対象は `packages/*/src` の実装です。テストと `dist/` は除外し、カバレッジの下限は設定していません。
+`npm run test:coverage` builds the packages and runs `vp test --coverage`.
+V8 coverage appears in the terminal, with LCOV and HTML reports in `coverage/`.
+Coverage includes implementation files in `packages/*/src` and excludes tests
+and `dist/`. The suite has no minimum coverage threshold.
 
-## テストの実行
+## Running tests
 
-- `npm test` はビルド後に全テストを実行します。
-- `npm run test:watch` は変更に関連するテストを再実行します。
-- `npm run check` はビルド後に静的チェックと全テストを実行します。
+- `npm test` builds the packages and runs the full suite.
+- `npm run test:watch` reruns tests affected by file changes.
+- `npm run check` builds the packages, runs static checks and runs all tests.
 
-個別に実行する場合は、パッケージの変更をビルドに反映してからテストを指定します。
+To run a single file or package, build first so the tests pick up the latest
+changes to other packages.
 
 ```bash
 npm run build

@@ -40,7 +40,7 @@ tsumugu/
 Unit tests are colocated with the code they cover, under
 `packages/*/src/**/*.test.ts`. See [`docs/designs/testing.md`](../testing.md).
 
-ルートの `package.json` の `workspaces` に `packages/*` と `internal/*` を指定します。
+The root `package.json` lists `packages/*` and `internal/*` as npm workspaces.
 
 ## Dependency direction
 
@@ -119,7 +119,7 @@ The rules the repository commits to, taken from
 - Internal workspaces may be used as development tooling, but a publishable
   package must never require one at runtime. An internal workspace is never
   published, so a runtime dependency on it would break every consumer.
-- パッケージ間の依存は参照先のバージョンに固定します。
+- Dependencies between published packages must match the exact version of the target package.
 
 Further renderer and theme packages join `packages/` as the vertical slice in
 Milestone 1 requires them.
@@ -179,8 +179,9 @@ even type-only. Its declarations do not exist for consumers at all.
 
 ## Publication policy
 
-Every workspace under `packages/` is published to npm, on one version for all of
-them; every workspace under `internal/` is `"private": true` and never is. 公開手順は [リリース手順](../releasing.md) に記載しています。
+All workspaces under `packages/` share one version and are published to npm.
+Every workspace under `internal/` declares `"private": true` and stays unpublished.
+See the [release guide](../releasing.md).
 
 Each published package carries full publication metadata: `exports`, `files`,
 `license`, `repository`, `engines`, and `"type": "module"`. That was true before
@@ -191,32 +192,34 @@ The `internal/` naming convention is doubly encoded: the directory and the
 `@tsumugu/internal-` package-name prefix. Both are asserted by the workspace
 test, so an internal workspace cannot quietly become publishable.
 
-## 開発ツール
+## Development tools
 
-- npm workspaces で公開用のパッケージと内部用のパッケージを管理します。
-- Vite+ の設定はルートの `vite.config.ts` にまとめます。
-- 開発環境の要件は[互換性ポリシー](../compatibility.md)に従います。
+npm manages both public and private workspaces. They share a single Vite+
+configuration in the root `vite.config.ts`. The [compatibility policy](../compatibility.md)
+lists the supported Node.js and npm versions.
 
-### ビルド
+### Builds
 
-`npm run build` は Tailwind CSS でスタイルを生成してから、`vp run` で
-`packages/*` のビルドを実行します。各パッケージの `vp pack` はルートの設定を読み込みます。
-公開用のエントリーポイントは各パッケージの `src/index.ts` と CLI の `src/bin.ts` です。
+`npm run build` generates styles with Tailwind CSS, then uses `vp run` to build
+the workspaces under `packages/*`. Each package runs `vp pack` with the root
+configuration and its own `src/index.ts` entry point. The CLI also builds
+`src/bin.ts`.
 
-`fixedExtension: false` で出力を `.js` と `.d.ts` にそろえます。
-これで既存の `exports` と `bin` が指すファイル名を維持できます。
-初回の `npm ci` では CLI のビルド前で実行ファイルが存在しないため、
-ビルド後に `npm rebuild tsumugu --ignore-scripts` でローカルのコマンドをリンクします。
-`tests/packaging.test.ts` が `npm pack` で作ったアーカイブを検査します。
+Setting `fixedExtension: false` keeps the `.js` and `.d.ts` filenames that
+`exports` and `bin` reference. On a fresh checkout the CLI executable does not
+exist when `npm ci` runs, so the build links it afterwards with
+`npm rebuild tsumugu --ignore-scripts`. The packaging tests in
+`tests/packaging.test.ts` inspect the tarballs produced by `npm pack`.
 
-### 静的チェックとテスト
+### Static checks and tests
 
-`vp check` は Oxfmt によるフォーマット検査、Oxlint による lint、型チェックを実行します。
-型情報を使い、処理し忘れた Promise や安全に扱えていない `any` を検出します。
+`vp check` checks formatting with Oxfmt, runs Oxlint and checks types.
+Type-aware lint rules catch unhandled promises and unsafe uses of `any`.
 
-各パッケージの `tsconfig.json` はテストを除外します。
-ルートの `tsconfig.json` ではテストと Vite+ の設定を型チェックします。
-jsdom を使うテストに必要な DOM の型はこの設定でだけ有効にします。
+Each package excludes tests from its `tsconfig.json`. The root `tsconfig.json`
+covers tests and the Vite+ configuration. Only the root configuration includes
+the DOM types needed by jsdom tests.
 
-`vp test` はリポジトリ全体を対象にします。CLI のテストがビルド済みのバイナリを起動するため、
-新しいチェックアウトでは最初にビルドが必要です。個別のコマンドは[テスト手順](../testing.md)を参照してください。
+`vp test` runs the entire suite. Build first on a fresh checkout because the
+CLI tests launch the compiled executable. See the [testing guide](../testing.md)
+for commands to run individual tests.

@@ -28,42 +28,44 @@ Please read:
 
 Tsumugu is currently experimental and pre-alpha. Internal APIs may change freely. No API should be treated as stable unless it is explicitly documented as public and stable.
 
-## 開発環境
+## Development setup
 
-Node.js 24.11 以降の 24 系または 26 以上と npm を使います。
-npm のバージョンはルートの `package.json` の `packageManager` で確認できます。
+Use Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
+The `packageManager` field in the root `package.json` specifies the npm version.
 
 ```bash
 npm ci
 npm run check
 ```
 
-`npm run check` は全パッケージをビルドしてから `vp check` と `vp test` を実行します。
-Vite+ はリポジトリにインストールされるため、個別のコマンドは `npm exec -- vp` から実行できます。
+`npm run check` builds all packages, then runs `vp check` and `vp test`.
+Use `npm exec -- vp` to run individual Vite+ commands from the local installation.
 
-| コマンド                            | 用途                                          |
-| ----------------------------------- | --------------------------------------------- |
-| `npm run build`                     | CSS と全パッケージの JavaScript、型定義を生成 |
-| `npm run format`                    | Oxfmt で整形                                  |
-| `npm exec -- vp check`              | フォーマット、型情報を使った lint、型チェック |
-| `npm exec -- vp lint packages/core` | core のみを lint                              |
-| `npm test`                          | ビルド後に全テストを実行                      |
-| `npm run test:watch`                | ビルド後にテストを監視モードで実行            |
-| `npm run test:coverage`             | ビルド後にカバレッジを計測                    |
-| `npm run check:boundaries`          | パッケージの依存関係と公開 API を確認         |
-| `npm run docs`                      | このリポジトリのドキュメントをローカルで配信  |
-| `npm run docs:build`                | GitHub Pages 用のサイトを生成                 |
-| `npm run bench`                     | サイトのビルドと再ビルドにかかる時間を計測    |
-| `npm run clean`                     | 各パッケージのビルド結果を削除                |
+| Command                             | Purpose                                                         |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `npm run build`                     | Generate CSS, JavaScript and type declarations for all packages |
+| `npm run format`                    | Format files with Oxfmt                                         |
+| `npm exec -- vp check`              | Check formatting, run type-aware lint rules and check types     |
+| `npm exec -- vp lint packages/core` | Lint the core package                                           |
+| `npm test`                          | Build and run all tests                                         |
+| `npm run test:watch`                | Build and start the test runner in watch mode                   |
+| `npm run test:coverage`             | Build and run the tests with coverage                           |
+| `npm run check:boundaries`          | Check package dependencies and public exports                   |
+| `npm run docs`                      | Serve the documentation locally                                 |
+| `npm run docs:build`                | Build the site for GitHub Pages                                 |
+| `npm run bench`                     | Measure initial and incremental site build times                |
+| `npm run clean`                     | Remove package build output                                     |
 
-`shell.css` と `theme.css` を編集したら `npm run styles` で `stylesheet.ts` を更新し、生成結果もコミットします。
-Tailwind CSS は開発時だけ使い、配信する HTML に生成済みの CSS を埋め込みます。
+After editing `shell.css` or `theme.css`, run `npm run styles` and commit the
+updated `stylesheet.ts`. Tailwind CSS runs only during development. The generated
+HTML includes the compiled CSS inline.
 
 ## CI
 
-Linux でビルド、静的チェック、依存関係の検査、カバレッジ付きテストを実行します。
-Linux で成功したら macOS と Windows でもビルドとテストを実行します。
-パッケージ間の import は `dist/` の型定義を参照するため、ビルドは静的チェックより先に実行します。
+Linux runs the build, static checks, dependency boundary tests and the full test
+suite with coverage. Once those checks pass, macOS and Windows build the packages
+and run the tests. The build runs first because cross-package imports resolve
+to the declarations in `dist/`.
 
 ## Contribution workflow
 

@@ -81,8 +81,8 @@ release is documented in
 
 ## Development
 
-開発には Node.js 24.11 以降の 24 系または 26 以上と npm を使います。
-Vite+ は開発依存に含まれます。
+Development requires npm and Node.js 24.11 or later on the 24.x line, or
+Node.js 26 or later. `npm ci` installs Vite+ locally.
 
 ```bash
 npm ci

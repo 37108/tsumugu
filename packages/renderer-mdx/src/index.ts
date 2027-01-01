@@ -203,7 +203,7 @@ async function executeToHtml(
     jsx: "automatic",
     jsxImportSource: "preact",
     logLevel: "silent",
-    // npm が依存先を別々の階層に置いても、文書側のパッケージを優先する。
+    // npm can hoist these packages separately. Use their paths only if local resolution fails.
     nodePaths: ["preact", "preact-render-to-string"].map((name) =>
       fileURLToPath(
         new URL("../", import.meta.resolve(`${name}/package.json`)),

@@ -81,11 +81,10 @@ Each claim below names the test or implementation that enforces it.
   to the terminal. 404s list routes, never files. The 400 page does not echo
   the undecodable input back. (`packages/core/src/server/serve.test.ts`,
   `packages/core/src/pipeline/generated.test.ts`)
-- **The supply chain is slowed and pinned.** Dependencies wait 21 days before
-  installation (`min-release-age`), CI actions are pinned to commit SHAs, CI
-  needs no secrets, and publishing uses short-lived trusted-publishing
-  credentials. There is no long-lived npm token to steal.
-  (`tests/workflows.test.ts`)
+- npm normally waits 21 days before resolving a new dependency version
+  (`min-release-age`). `.github/workflows/actions.lock` pins direct and
+  transitive actions to commits. CI needs no secrets, and npm trusted publishing
+  uses short-lived credentials. (`tests/workflows.test.ts`)
 
 ## What is out of scope
 

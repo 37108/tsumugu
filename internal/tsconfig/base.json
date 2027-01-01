@@ -1,8 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    // Node.js 24 (Active LTS) is the baseline runtime, so the full ES2024
-    // library is available without downlevelling.
     "target": "es2024",
     "lib": ["es2024"],
 

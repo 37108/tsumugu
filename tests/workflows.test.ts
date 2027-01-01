@@ -1,22 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
+import { parse } from "yaml";
 
 import { repositoryRoot, toPosixPath } from "./helpers/paths.js";
 import { readRootManifest } from "./helpers/workspace-manifests.js";
-
-/**
- * Invariants for the workflows.
- *
- * These properties are easy to lose in a hurried edit and expensive to notice
- * afterwards: a moved action tag, a widened permission, an `npm install` that
- * quietly resolves new versions, or a step calling a script that no longer
- * exists. Each is checked here rather than left to review attention.
- *
- * The files are matched as text rather than parsed as YAML. Every rule below is
- * a property of a single line, so a parser would add a dependency without
- * making any assertion more precise.
- */
 
 const workflowsDirectory = path.join(repositoryRoot, ".github", "workflows");
 
@@ -83,23 +71,44 @@ describe("workflow discovery", () => {
 });
 
 describe("supply chain", () => {
-  it("pins every third-party action to an immutable commit", () => {
-    for (const workflow of workflows) {
-      const uses = [...workflow.text.matchAll(/uses:\s*(\S+)/g)].map(
-        (match) => match[1] ?? "",
-      );
-      expect(uses.length).toBeGreaterThan(0);
+  it("locks each workflow and its transitive actions to immutable commits", async () => {
+    const file = await readFile(
+      path.join(workflowsDirectory, "actions.lock"),
+      "utf8",
+    );
+    const lock = parse(file) as {
+      workflows: Record<string, string[]>;
+      dependencies: Record<string, { commit: string; uses?: string[] }>;
+    };
 
-      for (const reference of uses) {
-        // Local composite actions are part of this repository and need no pin.
-        if (reference.startsWith("./")) {
-          continue;
-        }
-        expect(
-          reference,
-          `${workflow.name} must pin ${reference} to a full commit SHA; a tag can be moved to point at different code`,
-        ).toMatch(/@[0-9a-f]{40}$/);
+    expect(Object.keys(lock.workflows).sort()).toEqual(
+      workflows.map(({ name }) => name),
+    );
+    for (const workflow of workflows) {
+      const uses = [...workflow.text.matchAll(/uses:\s*(\S+)/g)]
+        .map(([, ref]) => ref)
+        .filter((ref): ref is string => !!ref && !ref.startsWith("./"));
+      expect(uses.length).toBeGreaterThan(0);
+      expect(lock.workflows[workflow.name]).toEqual([...new Set(uses)].sort());
+      for (const ref of uses) {
+        expect(lock.dependencies[ref], ref).toBeDefined();
       }
+    }
+
+    for (const [name, dependency] of Object.entries(lock.dependencies)) {
+      expect(dependency.commit, name).toMatch(/^sha1-[0-9a-f]{40}$/);
+      for (const ref of dependency.uses ?? []) {
+        expect(lock.dependencies[ref], ref).toBeDefined();
+      }
+    }
+  });
+
+  it("runs each workflow on Node.js 26", () => {
+    for (const workflow of workflows) {
+      expect(workflow.text, workflow.name).toContain('NODE_VERSION: "26"');
+      expect(workflow.text, workflow.name).toContain(
+        "node-version: ${{ env.NODE_VERSION }}",
+      );
     }
   });
 
@@ -234,8 +243,11 @@ describe("commands", () => {
     expect(ci?.text).toContain(
       "vp test tests/boundaries.test.ts tests/workspace.test.ts",
     );
-    expect(workflows.find(isRelease)?.text).toContain(
-      "publish: npm run release",
+    const release = workflows.find(isRelease);
+    expect(release?.text).toContain("version-script: npm run version-packages");
+    expect(release?.text).toContain("publish-script: npm run release");
+    expect(release?.text).toContain(
+      "steps.changesets.outputs.published-packages",
     );
   });
 });

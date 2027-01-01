@@ -11,6 +11,8 @@ here is listed with its default on [Options](/en/options).
 
 ## Start
 
+Install Node.js 26 or later.
+
 ```bash
 npx tsumugu dev docs
 ```
@@ -256,8 +258,9 @@ npx tsumugu build docs --out dist \
   --origin https://your-name.github.io --base /your-repo
 ```
 
-This repository uses `.github/workflows/pages.yml` to publish its own
-documentation:
+Save the workflow as `.github/workflows/pages.yml`. Run
+[`gh actions-lock`](https://github.com/github/gh-actions-lock) and commit the
+generated `.github/workflows/actions.lock` alongside it.
 
 ```yaml
 name: Pages
@@ -275,15 +278,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with: { node-version: 24 }
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 26 }
       - run: npx tsumugu build docs --out dist
           --origin https://your-name.github.io --base /your-repo
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5.0.1
         with: { path: dist }
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
 ```
 
 Then, once, in the repository settings: **Settings → Pages → Source →

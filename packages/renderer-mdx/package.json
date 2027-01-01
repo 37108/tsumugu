@@ -10,7 +10,7 @@
     "directory": "packages/renderer-mdx"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "exports": {
     ".": {
@@ -29,10 +29,10 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "@mdx-js/mdx": "^3.1.1",
-    "esbuild": "^0.28.1",
-    "preact": "^10.29.7",
-    "preact-render-to-string": "^6.7.0",
+    "@mdx-js/mdx": "^3.2.0",
+    "esbuild": "^0.28.2",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4",
     "tsumugu-core": "0.12.0",
     "tsumugu-renderer-html": "0.12.0",
     "tsumugu-renderer-markdown": "0.12.0"

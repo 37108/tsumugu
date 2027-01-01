@@ -11,6 +11,8 @@ order: 1
 
 ## はじめる
 
+Node.js 26 以降をインストールしてください。
+
 ```bash
 npx tsumugu dev docs
 ```

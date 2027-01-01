@@ -30,7 +30,7 @@ Tsumugu is currently experimental and pre-alpha. Internal APIs may change freely
 
 ## Development setup
 
-Use Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
+Use Node.js 26 or later.
 The `packageManager` field in the root `package.json` specifies the npm version.
 
 ```bash
@@ -66,6 +66,10 @@ Linux runs the build, static checks, dependency boundary tests and the full test
 suite with coverage. Once those checks pass, macOS and Windows build the packages
 and run the tests. The build runs first because cross-package imports resolve
 to the declarations in `dist/`.
+
+When changing an action version, run [`gh actions-lock`](https://github.com/github/gh-actions-lock)
+and commit `.github/workflows/actions.lock` with the workflow. Run
+`gh actions-lock --verify` to check the pinned commits.
 
 ## Contribution workflow
 

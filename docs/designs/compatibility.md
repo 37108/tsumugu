@@ -8,18 +8,15 @@ carrying compatibility code before users exist costs more than it protects.
 Everything below describes what the repository requires and enforces **today**.
 Where something is stated but not yet verified, that is said explicitly.
 
-[ADR 1](../decisions/0001-runtime-and-package-compatibility.md) records the
-runtime baseline. [ADR 11](../decisions/0011-npm-and-vite-plus.md) covers
-development tools and package management.
+[ADR 12](../decisions/0012-node-26.md) records the Node.js baseline.
+[ADR 11](../decisions/0011-npm-and-vite-plus.md) covers development tools and
+package management.
 
 ## Node.js
 
-- Published packages support Node.js 24.0.0 and later.
-- Development and testing require Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
-- CI runs on Node.js 24.x.
-
-Vite+ sets the minimum Node.js version for development. Published packages do
-not load Vite+ at runtime.
+- Tsumugu 0.13.0 and later require Node.js 26.0.0 or later.
+- Development, tests and published packages share the same minimum version.
+- CI runs on Node.js 26.x.
 
 ## Module format
 
@@ -44,7 +41,7 @@ revisited with evidence. Speculative dual publishing will not be added.
 
 ## Package manager
 
-The `packageManager` field in the root manifest specifies npm 11.21.3 for
+The `packageManager` field in the root manifest specifies npm 12.2.3 for
 development. The root `.npmrc` disables install scripts and limits new dependency
 resolutions to versions published at least 21 days ago.
 
@@ -121,7 +118,7 @@ A policy that only exists in prose drifts. These are the mechanisms:
 
 The operating-system matrix is implemented in `.github/workflows/ci.yml`, and
 `tests/workflows.test.ts` asserts the workflow's own invariants: every
-third-party action pinned to a commit, `npm ci` on every install,
+third-party action pinned in `actions.lock`, `npm ci` on every install,
 read-only permissions, no repository secret, and no step calling a script the
 root manifest does not define.
 

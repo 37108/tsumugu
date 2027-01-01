@@ -151,9 +151,9 @@ target packages, and what was violated:
 | `forbidden-edge`           | core importing the CLI, a theme, a renderer, build, search or AI   |
 | `undeclared-dependency`    | an import that resolves only because npm installed it nearby       |
 
-Specifiers are extracted with TypeScript's own `preProcessFile` rather than a
-regular expression, so `import type`, `export … from` and dynamic `import()` are
-all covered while an import-shaped string inside a comment is not.
+The boundary tests use the Vite+ parser to find static imports, type imports,
+re-exports and dynamic imports with literal specifiers. They ignore comments
+and unrelated strings.
 
 The same file also pins the **public export surface** of each publishable
 package. Adding a runtime export fails the test until the new name is listed

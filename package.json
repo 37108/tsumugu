@@ -9,9 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/37108/tsumugu.git"
   },
-  "packageManager": "npm@11.21.3",
+  "packageManager": "npm@12.2.3",
   "engines": {
-    "node": "^24.11.0 || >=26.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "build": "vp run styles && vp run --filter \"./packages/*\" --fail-if-no-match build && npm rebuild tsumugu --ignore-scripts",
@@ -35,16 +35,16 @@
     "check": "vp run build && vp check && vp test"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.1",
+    "@changesets/cli": "^3.2.0",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
-    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/cli": "^4.3.5",
     "@tsumugu/internal-tsconfig": "*",
-    "@types/jsdom": "^28.0.3",
-    "@types/node": "^26.1.1",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "axe-core": "^4.12.1",
-    "jsdom": "^30.0.0",
-    "tailwindcss": "^4.3.3",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
     "tsumugu": "*",
     "tsumugu-build": "*",
     "tsumugu-core": "*",
@@ -56,15 +56,16 @@
     "tsumugu-theme-default": "*",
     "tsumugu-transformer-highlight": "*",
     "tsumugu-transformer-mermaid": "*",
-    "typescript": "^6.0.3",
-    "vite-plus": "1.12.0"
+    "typescript": "^7.1.2",
+    "vite-plus": "1.12.0",
+    "yaml": "^2.9.1"
   },
   "workspaces": [
     "packages/*",
     "internal/*"
   ],
   "overrides": {
-    "postcss": ">=8.5.18",
+    "postcss": ">=8.5.35",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2"
   }

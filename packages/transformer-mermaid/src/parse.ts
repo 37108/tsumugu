@@ -93,7 +93,8 @@ export interface ParseRefusal {
 }
 
 export type ParseResult =
-  { readonly ok: true; readonly diagram: Diagram } | ParseRefusal;
+  | { readonly ok: true; readonly diagram: Diagram }
+  | ParseRefusal;
 
 /** Diagram kinds Mermaid has and Tsumugu does not draw, named for the warning. */
 const knownOtherKinds = new Map<string, string>([

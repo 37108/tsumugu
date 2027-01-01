@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot, toPosixPath } from "./helpers/paths.js";
 import { readRootManifest } from "./helpers/workspace-manifests.js";
@@ -9,7 +9,7 @@ import { readRootManifest } from "./helpers/workspace-manifests.js";
  * Invariants for the workflows.
  *
  * These properties are easy to lose in a hurried edit and expensive to notice
- * afterwards: a moved action tag, a widened permission, a `pnpm install` that
+ * afterwards: a moved action tag, a widened permission, an `npm install` that
  * quietly resolves new versions, or a step calling a script that no longer
  * exists. Each is checked here rather than left to review attention.
  *
@@ -105,17 +105,8 @@ describe("supply chain", () => {
 
   it("installs dependencies from the lockfile without modifying it", () => {
     for (const workflow of workflows) {
-      const installs = workflow.text
-        .split("\n")
-        .filter((line) => /\bpnpm install\b/.test(line));
-      expect(installs.length).toBeGreaterThan(0);
-
-      for (const line of installs) {
-        expect(
-          line,
-          `${workflow.name} must install with --frozen-lockfile, otherwise CI tests versions the lockfile does not describe`,
-        ).toContain("--frozen-lockfile");
-      }
+      expect(workflow.text, workflow.name).toMatch(/^\s*run: npm ci$/m);
+      expect(workflow.text, workflow.name).not.toMatch(/\bnpm (?:install|i)\b/);
     }
   });
 
@@ -150,7 +141,7 @@ describe("permissions", () => {
       ).toMatch(/^permissions:/m);
 
       const granted = [
-        ...workflow.text.matchAll(/^\s+(\w+):\s*(read|write)$/gm),
+        ...workflow.text.matchAll(/^\s+([\w-]+):\s*(read|write)$/gm),
       ];
       expect(granted.length).toBeGreaterThan(0);
 
@@ -218,7 +209,7 @@ describe("commands", () => {
     expect(rootScripts.size).toBeGreaterThan(0);
 
     for (const workflow of workflows) {
-      const referenced = [...workflow.text.matchAll(/pnpm run ([\w:-]+)/g)].map(
+      const referenced = [...workflow.text.matchAll(/npm run ([\w:-]+)/g)].map(
         (match) => match[1] ?? "",
       );
       expect(referenced.length).toBeGreaterThan(0);
@@ -226,27 +217,26 @@ describe("commands", () => {
       for (const script of referenced) {
         expect(
           rootScripts.has(script),
-          `${workflow.name} runs "pnpm run ${script}", which the root package.json does not define`,
+          `${workflow.name} runs "npm run ${script}", which the root package.json does not define`,
         ).toBe(true);
       }
     }
   });
 
   it("covers every local quality gate", () => {
-    const combined = workflows.map((workflow) => workflow.text).join("\n");
-
-    // CI must not be weaker than the gate contributors run locally.
-    for (const script of [
-      "format:check",
-      "lint",
-      "typecheck",
-      "build",
-      "test",
-    ]) {
-      expect(combined, `no workflow runs "pnpm run ${script}"`).toContain(
-        `pnpm run ${script}`,
-      );
-    }
+    const ci = workflows.find(
+      ({ name }) => name === ".github/workflows/ci.yml",
+    );
+    expect(ci?.text).toContain("run: npm run build");
+    expect(ci?.text).toContain("run: npm exec -- vp check");
+    expect(ci?.text).toContain("run: npm exec -- vp test --coverage");
+    expect(ci?.text).toContain("run: npm test");
+    expect(ci?.text).toContain(
+      "vp test tests/boundaries.test.ts tests/workspace.test.ts",
+    );
+    expect(workflows.find(isRelease)?.text).toContain(
+      "publish: npm run release",
+    );
   });
 });
 
@@ -257,11 +247,12 @@ describe("step order", () => {
     // resolved" for every cross-package import - and it fails only in CI,
     // because a developer's dist/ is usually already there from a previous run.
     for (const workflow of workflows) {
-      const build = workflow.text.indexOf("pnpm run build");
-      const lint = workflow.text.indexOf("pnpm run lint");
-      if (build === -1 || lint === -1) {
+      const build = workflow.text.indexOf("npm run build");
+      const lint = workflow.text.indexOf("npm exec -- vp check");
+      if (lint === -1) {
         continue;
       }
+      expect(build).toBeGreaterThanOrEqual(0);
       expect(
         build,
         `${workflow.name} lints before it builds; cross-package types will not resolve`,

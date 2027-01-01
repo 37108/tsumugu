@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { createSite } from "tsumugu-core";
 import { createPreset } from "tsumugu-preset";
@@ -11,7 +11,7 @@ import {
 /**
  * A site large enough for scale bugs to show.
  *
- * Not a benchmark — `pnpm bench` measures time, on a machine somebody can
+ * Not a benchmark — `npm run bench` measures time, on a machine somebody can
  * name. This asserts *correctness at scale*: with several hundred documents in
  * nested directories, every counting, sorting and deduplicating structure has
  * to come out exact. An off-by-one that a five-file fixture forgives — a page
@@ -24,7 +24,7 @@ import {
  * The timeout is stated, and generously, for the same reason: writing three
  * hundred files and building the site twice is slow on a cold CI runner, and
  * the default five seconds turns a correctness test into an accidental
- * deadline that fails on a busy machine rather than on a bug. `pnpm bench` is
+ * deadline that fails on a busy machine rather than on a bug. `npm run bench` is
  * where speed is measured.
  */
 

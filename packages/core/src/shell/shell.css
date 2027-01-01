@@ -1,7 +1,7 @@
 /*
  * The application shell's stylesheet — the authored source.
  *
- * Written in Tailwind's vocabulary and compiled by `pnpm styles` into
+ * Written in Tailwind's vocabulary and compiled by `npm run styles` into
  * `stylesheet.ts`, which is what ships: the output is still one inline
  * stylesheet in the page head, so the content-security policy, the
  * no-network rule and the no-build-step experience are untouched. Tailwind

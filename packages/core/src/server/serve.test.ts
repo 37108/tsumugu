@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { RoutePath } from "../document/paths.js";
 import type { Page } from "../pipeline/site.js";

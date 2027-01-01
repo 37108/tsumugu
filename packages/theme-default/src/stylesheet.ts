@@ -2,7 +2,7 @@
  * The default theme's stylesheet.
  *
  * GENERATED from `theme.css` by `scripts/build-styles.mjs` — edit the
- * CSS, then run `pnpm styles`. The authored file carries the reasoning;
+ * CSS, then run `npm run styles`. The authored file carries the reasoning;
  * this one carries the bytes the pages ship.
  */
 export const stylesheet = `
@@ -158,7 +158,7 @@ export const stylesheet = `
   padding: 1rem 1.1rem;
 }
 .tsumugu-doc pre code {
-  padding: 0;
+  padding: 0px;
   background: none;
   font-size: 0.875rem;
   line-height: 1.6;

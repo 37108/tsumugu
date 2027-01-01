@@ -2,7 +2,7 @@
  * The application shell's stylesheet.
  *
  * GENERATED from `shell.css` by `scripts/build-styles.mjs` — edit the
- * CSS, then run `pnpm styles`. The authored file carries the reasoning;
+ * CSS, then run `npm run styles`. The authored file carries the reasoning;
  * this one carries the bytes the pages ship.
  */
 export const shellStylesheet = `
@@ -40,7 +40,7 @@ export const shellStylesheet = `
   box-sizing: border-box;
 }
 body {
-  margin: 0;
+  margin: 0px;
   background: var(--ts-paper);
   color: var(--ts-ink);
   font-family: var(--ts-sans);
@@ -113,7 +113,7 @@ body {
 .tsumugu-search ul {
   position: absolute;
   z-index: 5;
-  margin: 0;
+  margin: 0px;
   overflow-y: auto;
   border-radius: 0.5rem;
   padding: 0.25rem;
@@ -149,7 +149,7 @@ body {
   padding-block: 1rem;
 }
 .tsumugu-main {
-  min-width: 0;
+  min-width: 0px;
   grid-area: main;
   padding-block: 1.5rem 3rem;
 }
@@ -165,12 +165,12 @@ body {
   padding-block: 1.5rem 2.5rem;
 }
 .tsumugu-footer p {
-  margin: 0;
+  margin: 0px;
 }
 .tsumugu-sidebar ul, .tsumugu-toc ol {
-  margin: 0;
+  margin: 0px;
   list-style-type: none;
-  padding: 0;
+  padding: 0px;
 }
 .tsumugu-sidebar li ul {
   border-inline-start: 1px solid var(--ts-rule);
@@ -215,7 +215,7 @@ body {
   padding: 0.6rem 0.5rem;
 }
 .tsumugu-toc h2 {
-  margin: 0;
+  margin: 0px;
   margin-bottom: calc(0.25rem * 2);
   --tw-font-weight: 600;
   font-weight: 600;
@@ -255,17 +255,17 @@ body {
   padding: 1rem 1.2rem;
 }
 .tsumugu-diagnostics h2 {
-  margin: 0;
+  margin: 0px;
   margin-bottom: calc(0.25rem * 3);
   font-family: var(--ts-sans);
   font-size: 0.95rem;
 }
 .tsumugu-diagnostics > ul {
-  margin: 0;
+  margin: 0px;
   display: grid;
   list-style-type: none;
   gap: calc(0.25rem * 3.5);
-  padding: 0;
+  padding: 0px;
 }
 .tsumugu-diagnostics > ul > li {
   display: grid;
@@ -293,11 +293,11 @@ li[data-severity="error"] .tsumugu-severity, li[data-severity="fatal"] .tsumugu-
   overflow-wrap: anywhere;
 }
 .tsumugu-related {
-  margin: 0;
+  margin: 0px;
   display: grid;
   list-style-type: none;
   gap: 0.25rem;
-  padding: 0;
+  padding: 0px;
   border-inline-start: 1px solid var(--ts-rule);
   padding-inline-start: 0.75rem;
 }
@@ -348,7 +348,7 @@ li[data-severity="error"] .tsumugu-severity, li[data-severity="fatal"] .tsumugu-
   position: absolute;
   margin: -1px;
   overflow: hidden;
-  padding: 0;
+  padding: 0px;
   white-space: nowrap;
   block-size: 1px;
   clip-path: inset(50%);
@@ -374,8 +374,6 @@ li[data-severity="error"] .tsumugu-severity, li[data-severity="fatal"] .tsumugu-
     max-height: calc(100dvh - 6rem);
     top: 1.5rem;
   }
-}
-@media (min-width: 64rem) {
   .tsumugu-shell:not([data-contents]) {
     grid-template-columns: 15rem minmax(0, 1fr);
     grid-template-areas: "header header" "sidebar main" "footer footer";

@@ -81,12 +81,13 @@ release is documented in
 
 ## Development
 
-Node.js 24+, pnpm pinned via `packageManager`:
+Development requires npm and Node.js 24.11 or later on the 24.x line, or
+Node.js 26 or later. `npm ci` installs Vite+ locally.
 
 ```bash
-pnpm install
-pnpm check        # the same gate CI runs
-pnpm docs         # serve this repository's own documentation with itself
+npm ci
+npm run check
+npm run docs
 ```
 
 Start with [`docs/index.md`](docs/index.md). It links to the usage guides,

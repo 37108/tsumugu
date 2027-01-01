@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { DocumentNode, SemanticNode } from "../ast/nodes.js";
 import { toSourcePath, type SourcePath } from "../document/paths.js";

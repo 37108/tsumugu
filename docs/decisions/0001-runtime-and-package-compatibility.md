@@ -1,6 +1,6 @@
 # 1. Runtime and package compatibility baseline
 
-- **Status:** Accepted
+- **Status:** Accepted (partially superseded by [ADR 11](0011-npm-and-vite-plus.md) for development tooling and package management)
 - **Date:** 2026-07-26
 - **Supersedes:** none
 - **Related:** issue #2, [`docs/designs/compatibility.md`](../designs/compatibility.md)

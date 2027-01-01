@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { createSite } from "tsumugu-core";
 import { createPreset } from "tsumugu-preset";
@@ -17,7 +17,7 @@ import {
  * render nothing, and a rebuild after one change must render one document.
  *
  * That is the property incremental rebuilding actually promises. Real numbers
- * come from `pnpm run bench`, run by a person on a machine they can name, and
+ * come from `npm run bench`, run by a person on a machine they can name, and
  * are recorded in `docs/designs/performance.md`.
  */
 

@@ -8,31 +8,18 @@ carrying compatibility code before users exist costs more than it protects.
 Everything below describes what the repository requires and enforces **today**.
 Where something is stated but not yet verified, that is said explicitly.
 
-The decision and its alternatives are recorded in
-[ADR 0001](../decisions/0001-runtime-and-package-compatibility.md).
+[ADR 1](../decisions/0001-runtime-and-package-compatibility.md) records the
+runtime baseline. [ADR 11](../decisions/0011-npm-and-vite-plus.md) covers
+development tools and package management.
 
 ## Node.js
 
-|                  |                             |
-| ---------------- | --------------------------- |
-| Minimum          | **24.0.0**                  |
-| Supported line   | 24.x "Krypton" (Active LTS) |
-| Active LTS until | 2026-10-20                  |
-| End of life      | 2028-04-30                  |
+- Published packages support Node.js 24.0.0 and later.
+- Development and testing require Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
+- CI runs on Node.js 24.x.
 
-Node.js 24 is the Active LTS line. Node.js 26 is Current and does not become LTS
-until 2026-10-28, so it is not the baseline.
-
-**Newer even-numbered lines** (26.x and later) are expected to work and are not
-blocked. They are not part of the tested matrix until CI covers them.
-
-**Odd-numbered lines** (25.x, 27.x) are short-lived Current releases that never
-become LTS. Tsumugu does not test them and will not accept bug reports specific
-to them. They are not blocked by `engines`, because blocking a runtime that
-generally works adds friction without preventing a real failure.
-
-**Node.js 22 and below are not supported.** Node.js 22 is in maintenance and
-Node.js 20 has reached end of life.
+Vite+ sets the minimum Node.js version for development. Published packages do
+not load Vite+ at runtime.
 
 ## Module format
 
@@ -57,25 +44,12 @@ revisited with evidence. Speculative dual publishing will not be added.
 
 ## Package manager
 
-pnpm is pinned to an exact version through the `packageManager` field in the
-root `package.json`. The pinned version is currently **11.10.0**.
+The `packageManager` field in the root manifest specifies npm 11.21.3 for
+development. The root `.npmrc` disables install scripts and limits new dependency
+resolutions to versions published at least 21 days ago.
 
-**Corepack is not required and must not be assumed.** Node.js's own
-distribution documentation states that Corepack "is no longer distributed as of
-Node.js 25.0.0". It is still present in Node.js 24, but a policy that depends on
-it would break for anyone on a newer runtime.
-
-Instead, pnpm manages itself: pnpm 10 and later read `packageManager` and switch
-to the pinned version automatically. In this repository, pnpm 10.33.0
-switched to 11.10.0 on the first install without Corepack present.
-
-Continuous integration therefore installs pnpm explicitly with
-`pnpm/action-setup`, which reads the same `packageManager` field, rather than
-relying on a bundled Corepack.
-
-Upgrading the pinned version is a deliberate change to the root manifest. Any
-new version must also satisfy the `minimumReleaseAge` constraint described in
-[the workspace document](./architecture/workspaces).
+CI runs `npm ci` to reproduce the versions in `package-lock.json`. When changing
+dependencies, run `npm install` and commit the updated lockfile.
 
 ## Operating systems
 
@@ -131,7 +105,7 @@ compatibility guarantee is offered. Changes are recorded in the release notes.
 - Dropping a supported operating system requires an RFC.
 - Development tooling, including TypeScript and Vitest, may be upgraded at any time,
   because it is not part of the published surface.
-- The pinned pnpm version may be raised at any time, but contributors notice it,
+- The pinned npm version may be raised at any time, but contributors notice it,
   so it is called out in the changelog.
 
 ## What enforces this policy
@@ -140,14 +114,14 @@ A policy that only exists in prose drifts. These are the mechanisms:
 
 | Rule                       | Mechanism                                | Effect                                                                         |
 | -------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Minimum Node.js version    | `engines.node` plus `engineStrict: true` | `pnpm install` exits 1 on an older runtime                                     |
-| Pinned package manager     | `packageManager`                         | pnpm switches to the pinned version                                            |
+| Minimum Node.js version    | `engines.node` plus `engine-strict=true` | `npm install` exits 1 on an older runtime                                      |
+| Pinned package manager     | `packageManager`                         | records the npm version for contributors                                       |
 | ESM-only                   | `tests/compatibility.test.ts`            | fails if a package is not `"type": "module"` or exposes a CommonJS entry point |
 | Metadata matches this page | `tests/compatibility.test.ts`            | fails if the manifests and this document disagree                              |
 
 The operating-system matrix is implemented in `.github/workflows/ci.yml`, and
 `tests/workflows.test.ts` asserts the workflow's own invariants: every
-third-party action pinned to a commit, `--frozen-lockfile` on every install,
+third-party action pinned to a commit, `npm ci` on every install,
 read-only permissions, no repository secret, and no step calling a script the
 root manifest does not define.
 

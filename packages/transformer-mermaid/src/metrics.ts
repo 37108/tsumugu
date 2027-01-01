@@ -16,8 +16,8 @@
  */
 
 /** Advance width per character, as a fraction of the font size. */
-const narrow = new Set([..."ijltfrI.,:;'\"`|!()[]{}-"]);
-const wide = new Set([..."mwMW@%&"]);
+const narrow = new Set("ijltfrI.,:;'\"`|!()[]{}-");
+const wide = new Set("mwMW@%&");
 const digitsAndCapitals = /^[A-Z0-9]$/u;
 
 /**

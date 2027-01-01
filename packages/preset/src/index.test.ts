@@ -1,5 +1,5 @@
 import type { Renderer } from "tsumugu-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { createPreset, officialComposition } from "./index.js";
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { DocumentNode, HeadingNode } from "../ast/nodes.js";
 import { visit } from "../ast/traverse.js";

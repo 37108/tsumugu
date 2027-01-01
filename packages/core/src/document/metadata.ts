@@ -12,7 +12,11 @@
 
 /** A metadata value, restricted to what survives a round trip through JSON. */
 export type MetadataValue =
-  string | number | boolean | null | readonly MetadataValue[];
+  | string
+  | number
+  | boolean
+  | null
+  | readonly MetadataValue[];
 
 export interface DocumentMetadata {
   /**

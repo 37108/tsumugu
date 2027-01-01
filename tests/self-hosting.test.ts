@@ -1,5 +1,5 @@
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { startDev, type DevResult } from "tsumugu";
 
@@ -12,7 +12,7 @@ import { repositoryRoot } from "./helpers/paths.js";
  * declaration, because the documentation is this repository's own content and
  * two of its pages compute their figures while the page is built (ADR 7), and
  * with `--locales en,ja`, because the usage guide is written in both languages
- * and each gets its own scope (ADR 8). The `pnpm docs` script passes the same
+ * and each gets its own scope (ADR 8). The `npm run docs` script passes the same
  * options.
  *
  * This is the only test whose fixture is the real project: `docs/` as it is

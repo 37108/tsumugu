@@ -1,5 +1,5 @@
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { listSourceFiles, readImportReferences } from "./helpers/imports.js";
 import { repositoryRoot, toPosixPath } from "./helpers/paths.js";
@@ -15,7 +15,7 @@ import {
  * `tests/workspace.test.ts` checks the package manifests. That catches a
  * declared edge, but not an import that bypasses the declaration: a deep import
  * into another package's source tree, or a module that resolves only because
- * pnpm happened to hoist it. Those work locally and break for consumers, which
+ * npm happened to hoist it. Those work locally and break for consumers, which
  * makes them exactly the kind of mistake worth catching before it is published.
  *
  * The rules are written out explicitly rather than configured into a

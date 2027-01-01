@@ -1,7 +1,7 @@
 # Low noise on purpose: one weekly pass, grouped, so updates arrive as a few
 # reviewable pull requests rather than a queue of twenty.
 #
-# minimumReleaseAge in pnpm-workspace.yaml keeps day-old releases out of local
+# min-release-age in .npmrc keeps day-old releases out of local
 # installs; the cooldown below is the same policy applied to update PRs.
 version: 2
 updates:

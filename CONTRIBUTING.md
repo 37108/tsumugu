@@ -28,73 +28,44 @@ Please read:
 
 Tsumugu is currently experimental and pre-alpha. Internal APIs may change freely. No API should be treated as stable unless it is explicitly documented as public and stable.
 
-## Local development
+## Development setup
 
-Tsumugu is a pnpm workspace. Node.js 24 or newer is required; pnpm is pinned
-through the `packageManager` field, so a recent pnpm will switch to the correct
-version automatically.
+Use Node.js 24.11 or later on the 24.x line, or Node.js 26 or later.
+The `packageManager` field in the root `package.json` specifies the npm version.
 
 ```bash
-pnpm install
-pnpm check
+npm ci
+npm run check
 ```
 
-| Command                 | Behaviour                                                              |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `pnpm format`           | formats every supported file with Prettier                             |
-| `pnpm format:check`     | reports unformatted files without changing them                        |
-| `pnpm lint`             | runs type-aware ESLint over the workspace                              |
-| `pnpm lint:fix`         | applies the fixes ESLint can make safely                               |
-| `pnpm build`            | compiles every package to `dist/`                                      |
-| `pnpm typecheck`        | builds the packages, then type-checks `tests/`                         |
-| `pnpm test`             | builds, then runs the test suite                                       |
-| `pnpm test:watch`       | re-runs affected tests as files change                                 |
-| `pnpm test:coverage`    | builds, then runs the suite with coverage                              |
-| `pnpm check:boundaries` | checks the dependency direction and export surface                     |
-| `pnpm check`            | formatting, linting, types and tests; the local gate                   |
-| `pnpm docs`             | builds, then serves this repository's own `docs/`                      |
-| `pnpm bench`            | measures build and rebuild cost on a generated site                    |
-| `pnpm styles`           | recompiles the shell and theme stylesheets from their Tailwind sources |
-| `pnpm clean`            | removes build output                                                   |
+`npm run check` builds all packages, then runs `vp check` and `vp test`.
+Use `npm exec -- vp` to run individual Vite+ commands from the local installation.
 
-`pnpm docs` serves the documentation you are reading through Tsumugu itself, on
-localhost, with watch mode on: edit a file under `docs/` and the open page
-reloads. It is the fastest way to see what a change to the pipeline does to a
-real project. `tests/self-hosting.test.ts` runs the same thing in CI. A broken
-link or an untitled page in `docs/` fails the suite.
+| Command                             | Purpose                                                         |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `npm run build`                     | Generate CSS, JavaScript and type declarations for all packages |
+| `npm run format`                    | Format files with Oxfmt                                         |
+| `npm exec -- vp check`              | Check formatting, run type-aware lint rules and check types     |
+| `npm exec -- vp lint packages/core` | Lint the core package                                           |
+| `npm test`                          | Build and run all tests                                         |
+| `npm run test:watch`                | Build and start the test runner in watch mode                   |
+| `npm run test:coverage`             | Build and run the tests with coverage                           |
+| `npm run check:boundaries`          | Check package dependencies and public exports                   |
+| `npm run docs`                      | Serve the documentation locally                                 |
+| `npm run docs:build`                | Build the site for GitHub Pages                                 |
+| `npm run bench`                     | Measure initial and incremental site build times                |
+| `npm run clean`                     | Remove package build output                                     |
 
-`pnpm check` never modifies files: it uses `format:check` rather than `format`,
-so it can be run safely before committing and in CI. Use `pnpm format` and
-`pnpm lint:fix` to apply changes.
+After editing `shell.css` or `theme.css`, run `npm run styles` and commit the
+updated `stylesheet.ts`. Tailwind CSS runs only during development. The generated
+HTML includes the compiled CSS inline.
 
-The shell's and the default theme's stylesheets are authored in Tailwind's
-vocabulary (`shell.css`, `theme.css`) and compiled by `pnpm styles` into the
-TypeScript constants that ship. The output is still one inline stylesheet per
-owner, so the content-security policy and the zero-runtime-dependency rule are
-untouched. Edit the CSS, never the generated file; `tests/styles.test.ts`
-fails when the two drift.
+## CI
 
-Prettier owns formatting and ESLint owns correctness. There is deliberately no
-overlap between them, so no rule needs to be disabled to keep the peace. Do not
-add stylistic lint rules.
-
-Individual packages expose `build`, `typecheck` and `lint`, so a single package
-can be checked with `pnpm --filter tsumugu-core run lint`.
-
-`docs/designs/architecture/workspaces.mdx` describes the workspace layout, the allowed
-dependency direction, and the toolchain versions. `docs/designs/testing.md` describes
-the test layers, where each kind of test belongs, and the file-system helpers.
-
-## Continuous integration
-
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`.
-It runs the same commands documented above, one per step, so a failed run names
-the command that failed. Linux runs every gate; macOS and Windows run the build
-and tests, which are the parts that can behave differently per platform.
-
-If `pnpm check` passes locally, CI should agree. When it does not, the
-difference is almost always a path assumption or a line ending. See
-`docs/designs/testing.md`.
+Linux runs the build, static checks, dependency boundary tests and the full test
+suite with coverage. Once those checks pass, macOS and Windows build the packages
+and run the tests. The build runs first because cross-package imports resolve
+to the declarations in `dist/`.
 
 ## Contribution workflow
 
@@ -103,7 +74,7 @@ difference is almost always a path assumption or a line ending. See
 3. Keep each pull request focused on one coherent change.
 4. Add or update tests for behavioral changes.
 5. Update documentation when behavior, architecture, or user-facing expectations change.
-6. Add a changeset when the change affects a publishable package: `pnpm changeset`. See [`docs/designs/releasing.md`](docs/designs/releasing.md).
+6. Add a changeset when the change affects a publishable package: `npm run changeset`. See [`docs/designs/releasing.md`](docs/designs/releasing.md).
 
 ## Design expectations
 

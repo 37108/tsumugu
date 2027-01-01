@@ -24,7 +24,7 @@ const tailwind = path.join(
  * policy, the no-network rule and the runtime dependency count (zero) are
  * exactly what they were when the styles were written by hand.
  *
- * The generated files are committed. `pnpm run build` regenerates them, and
+ * The generated files are committed. `npm run build` regenerates them, and
  * `node scripts/build-styles.mjs --check` — run by the test suite — fails
  * when a generated file was edited directly or drifted from its source.
  */
@@ -39,7 +39,7 @@ const entries = [
       " * The application shell's stylesheet.",
       " *",
       " * GENERATED from `shell.css` by `scripts/build-styles.mjs` — edit the",
-      " * CSS, then run `pnpm styles`. The authored file carries the reasoning;",
+      " * CSS, then run `npm run styles`. The authored file carries the reasoning;",
       " * this one carries the bytes the pages ship.",
       " */",
     ],
@@ -53,7 +53,7 @@ const entries = [
       " * The default theme's stylesheet.",
       " *",
       " * GENERATED from `theme.css` by `scripts/build-styles.mjs` — edit the",
-      " * CSS, then run `pnpm styles`. The authored file carries the reasoning;",
+      " * CSS, then run `npm run styles`. The authored file carries the reasoning;",
       " * this one carries the bytes the pages ship.",
       " */",
     ],
@@ -88,7 +88,7 @@ try {
     if (check) {
       const current = readFileSync(entry.target, "utf8");
       if (current !== generated) {
-        console.error(`${entry.target} is stale. Run: pnpm styles`);
+        console.error(`${entry.target} is stale. Run: npm run styles`);
         failed = true;
       }
     } else {

@@ -82,7 +82,7 @@ Each claim below names the test or implementation that enforces it.
   the undecodable input back. (`packages/core/src/server/serve.test.ts`,
   `packages/core/src/pipeline/generated.test.ts`)
 - **The supply chain is slowed and pinned.** Dependencies wait 21 days before
-  installation (`minimumReleaseAge`), CI actions are pinned to commit SHAs, CI
+  installation (`min-release-age`), CI actions are pinned to commit SHAs, CI
   needs no secrets, and publishing uses short-lived trusted-publishing
   credentials. There is no long-lived npm token to steal.
   (`tests/workflows.test.ts`)
@@ -115,7 +115,7 @@ Before each release, walk this list against the diff since the last one:
 4. Do the diagnostics or error pages include any new interpolated value that a
    client controls?
 5. Did a dependency arrive? CONTRIBUTING.md's justification list applies, and
-   `pnpm audit` should be quiet.
+   `npm audit` should be quiet.
 6. Did anything widen what `--trust` covers without widening the declaration's
    wording in the help text and ADR 7?
 

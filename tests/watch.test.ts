@@ -1,6 +1,6 @@
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { startDev, type DevOptions, type DevResult } from "tsumugu";
 
@@ -149,6 +149,10 @@ describe("watch mode", () => {
       },
       { locales: ["ja", "en"] },
       async (root, result) => {
+        const before = await (await fetch(`${result.server.url}ja`)).text();
+        expect(before).toContain("日本語");
+        expect(before).not.toContain('href="/ja/guide"');
+
         await writeFile(path.join(root, "ja", "guide.md"), "# 日本語ガイド\n");
 
         const japanese = await eventually(

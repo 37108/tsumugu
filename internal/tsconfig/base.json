@@ -45,8 +45,6 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    // Required for project references, which give `tsc --build` the correct
-    // build order and cross-package type resolution.
     "composite": true,
 
     // Case-sensitivity differs between Linux and macOS/Windows; enforcing

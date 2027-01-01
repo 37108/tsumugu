@@ -203,10 +203,12 @@ async function executeToHtml(
     jsx: "automatic",
     jsxImportSource: "preact",
     logLevel: "silent",
-    // A documentation root is rarely a JavaScript project. The renderer's own
-    // dependencies — Preact, its JSX runtime, the SSR call — resolve from
-    // this package as a fallback, after anything the root itself provides.
-    nodePaths: [fileURLToPath(new URL("../node_modules", import.meta.url))],
+    // npm can hoist these packages separately. Use their paths only if local resolution fails.
+    nodePaths: ["preact", "preact-render-to-string"].map((name) =>
+      fileURLToPath(
+        new URL("../", import.meta.resolve(`${name}/package.json`)),
+      ),
+    ),
     plugins: [mdxPlugin(realRoot)],
   });
 

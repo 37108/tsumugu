@@ -1,21 +1,25 @@
 {
-  // Solution-style root project: it contains no files of its own and only
-  // orders the referenced projects for `tsc --build`.
+  // Every test file in the repository, type-checked in one pass and never
+  // emitted.
   //
-  // Repository-level tests are type-checked separately through
-  // tests/tsconfig.json because they must not emit build output.
-  "files": [],
-  "references": [
-    { "path": "./packages/core" },
-    { "path": "./packages/cli" },
-    { "path": "./packages/renderer-markdown" },
-    { "path": "./packages/renderer-html" },
-    { "path": "./packages/renderer-mdx" },
-    { "path": "./packages/renderer-openapi" },
-    { "path": "./packages/theme-default" },
-    { "path": "./packages/transformer-highlight" },
-    { "path": "./packages/transformer-mermaid" },
-    { "path": "./packages/preset" },
-    { "path": "./packages/build" }
+  // Test files are excluded from the package build projects so they cannot end
+  // up in `dist/`. They still have to be type-checked, and a single project is
+  // simpler than a parallel test project per package.
+  "extends": "@tsumugu/internal-tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "DOM", "DOM.Iterable"],
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "noEmit": true
+  },
+  "include": [
+    "tests/**/*.ts",
+    "packages/*/src/**/*.test.ts",
+    // Reusable contract suites: test support that must be type-checked but
+    // must not be compiled into a package's dist/.
+    "packages/*/src/**/*.suite.ts",
+    "vite.config.ts"
   ]
 }

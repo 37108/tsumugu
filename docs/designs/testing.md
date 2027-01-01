@@ -118,43 +118,24 @@ There are no snapshot files yet.
 
 ## Coverage
 
-```bash
-pnpm test:coverage
-```
+`npm run test:coverage` builds the packages and runs `vp test --coverage`.
+V8 coverage appears in the terminal, with LCOV and HTML reports in `coverage/`.
+Coverage includes implementation files in `packages/*/src` and excludes tests
+and `dist/`. The suite has no minimum coverage threshold.
 
-Reports go to `coverage/`: text in the terminal, `lcov.info` for tooling, and an
-HTML report to read locally. The directory is ignored by Git, Prettier and
-ESLint.
+## Running tests
 
-**No global threshold is enforced,** and none should be added yet. Before the
-document pipeline exists, a percentage would measure how much code exists rather
-than how well it is tested, and it would reward writing tests for trivial code
-over hard code.
+- `npm test` builds the packages and runs the full suite.
+- `npm run test:watch` reruns tests affected by file changes.
+- `npm run check` builds the packages, runs static checks and runs all tests.
 
-Coverage is measured on **source files**, but a cross-package import resolves
-through the dependency's built `dist/`. So a test in `tsumugu` that imports
-`tsumugu-core` does not attribute coverage to `packages/core/src`. This is why
-`tsumugu-core` currently reports zero: its single export is exercised only
-through the compiled CLI. Test a package's code from inside that package, and
-the numbers stay meaningful.
-
-## Commands
-
-| Command              | Use                                                 |
-| -------------------- | --------------------------------------------------- |
-| `pnpm test`          | build, then run everything once                     |
-| `pnpm test:watch`    | build, then re-run affected tests as files change   |
-| `pnpm test:coverage` | build, then run everything with coverage            |
-| `pnpm check`         | formatting, linting, types and tests; the full gate |
-
-All of them build first, because `tests/cli.test.ts` runs real build output.
-`tsc --build` is incremental, so this is cheap after the first run.
-
-To run one file or one package:
+To run a single file or package, build first so the tests pick up the latest
+changes to other packages.
 
 ```bash
-pnpm exec vitest run tests/workspace.test.ts
-pnpm exec vitest run packages/cli
+npm run build
+npm exec -- vp test tests/workspace.test.ts
+npm exec -- vp test packages/cli
 ```
 
 ## Adding a test

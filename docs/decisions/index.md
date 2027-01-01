@@ -48,6 +48,7 @@ Do not delete or rewrite a superseded ADR. Change its status to
 | [8](0008-explicit-locale-scopes.md)            | explicit locale directories form isolated content scopes                         |
 | [9](0009-diagrams-drawn-at-build-time.md)      | Tsumugu draws a Mermaid subset itself, at build time, with no dependency         |
 | [10](0010-api-descriptions-claimed-by-name.md) | OpenAPI descriptions are documents, claimed by file name                         |
+| [11](0011-npm-and-vite-plus.md)                | Use npm workspaces and Vite+ for development and release builds                  |
 
 `tests/decisions.test.ts` checks that every record in this directory appears in
 the index and that every index entry resolves to a file.

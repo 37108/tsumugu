@@ -1,5 +1,19 @@
 # tsumugu-renderer-mdx
 
+## 0.13.0
+
+### Minor Changes
+
+- 416d3df: Upgrade to Node.js 26 or later before installing this release. All Tsumugu packages now require Node.js 26.
+
+### Patch Changes
+
+- ff15394: Fix rendering MDX files outside the project with `--trust` when npm hoists Preact or its server renderer.
+- Updated dependencies [416d3df]
+  - tsumugu-core@0.13.0
+  - tsumugu-renderer-html@0.13.0
+  - tsumugu-renderer-markdown@0.13.0
+
 ## 0.12.0
 
 ### Patch Changes

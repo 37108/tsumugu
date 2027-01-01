@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { DocumentDiagnostic } from "./diagnostics.js";
 import { toDocumentMetadata } from "./metadata.js";

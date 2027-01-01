@@ -1,7 +1,7 @@
 /*
  * The default theme's stylesheet — the authored source.
  *
- * Written in Tailwind's vocabulary and compiled by `pnpm styles` into
+ * Written in Tailwind's vocabulary and compiled by `npm run styles` into
  * `stylesheet.ts`, which is what ships. See the shell's `shell.css` for the
  * shape of that arrangement.
  *

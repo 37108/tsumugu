@@ -25,6 +25,8 @@ tsumugu/
 │   ├── renderer-markdown/     tsumugu-renderer-markdown
 │   ├── renderer-html/         tsumugu-renderer-html
 │   ├── renderer-mdx/          tsumugu-renderer-mdx (opt-in, executing)
+│   ├── renderer-openapi/      tsumugu-renderer-openapi
+│   ├── transformer-mermaid/   tsumugu-transformer-mermaid
 │   ├── theme-default/         tsumugu-theme-default
 │   ├── transformer-highlight/ tsumugu-transformer-highlight
 │   ├── preset/                tsumugu-preset
@@ -38,8 +40,7 @@ tsumugu/
 Unit tests are colocated with the code they cover, under
 `packages/*/src/**/*.test.ts`. See [`docs/designs/testing.md`](../testing.md).
 
-`pnpm-workspace.yaml` maps exactly to those two roots: `packages/*` and
-`internal/*`.
+ルートの `package.json` の `workspaces` に `packages/*` と `internal/*` を指定します。
 
 ## Dependency direction
 
@@ -118,7 +119,7 @@ The rules the repository commits to, taken from
 - Internal workspaces may be used as development tooling, but a publishable
   package must never require one at runtime. An internal workspace is never
   published, so a runtime dependency on it would break every consumer.
-- Workspace-to-workspace dependencies use the `workspace:` protocol.
+- パッケージ間の依存は参照先のバージョンに固定します。
 
 Further renderer and theme packages join `packages/` as the vertical slice in
 Milestone 1 requires them.
@@ -126,14 +127,14 @@ Milestone 1 requires them.
 ## What enforces these rules
 
 ```bash
-pnpm check:boundaries
+npm run check:boundaries
 ```
 
 Two layers, because a boundary can be broken in two different places.
 
 **The manifests.** [`tests/workspace.test.ts`](https://github.com/37108/tsumugu/blob/main/tests/workspace.test.ts)
 reads every `package.json` and checks the declared graph: privacy, explicit
-`exports`, the `workspace:` protocol, the absence of cycles, and core's
+`exports`, exact workspace versions, the absence of cycles, and core's
 forbidden targets. This is where a mistake becomes permanent. Once a package is
 published, a dependency edge cannot be withdrawn without a breaking change.
 
@@ -148,7 +149,7 @@ target packages, and what was violated:
 | `escaping-relative-import` | `../../core/src/…`, the same thing spelled relatively              |
 | `internal-dependency`      | a publishable package importing an `internal/` workspace           |
 | `forbidden-edge`           | core importing the CLI, a theme, a renderer, build, search or AI   |
-| `undeclared-dependency`    | an import that resolves only because pnpm installed it nearby      |
+| `undeclared-dependency`    | an import that resolves only because npm installed it nearby       |
 
 Specifiers are extracted with TypeScript's own `preProcessFile` rather than a
 regular expression, so `import type`, `export … from` and dynamic `import()` are
@@ -179,9 +180,7 @@ even type-only. Its declarations do not exist for consumers at all.
 ## Publication policy
 
 Every workspace under `packages/` is published to npm, on one version for all of
-them; every workspace under `internal/` is `"private": true` and never is. The
-current release is `0.8.0`, and `docs/designs/releasing.md` describes how one is
-made.
+them; every workspace under `internal/` is `"private": true` and never is. 公開手順は [リリース手順](../releasing.md) に記載しています。
 
 Each published package carries full publication metadata: `exports`, `files`,
 `license`, `repository`, `engines`, and `"type": "module"`. That was true before
@@ -192,122 +191,32 @@ The `internal/` naming convention is doubly encoded: the directory and the
 `@tsumugu/internal-` package-name prefix. Both are asserted by the workspace
 test, so an internal workspace cannot quietly become publishable.
 
-## Toolchain
+## 開発ツール
 
-| Tool       | Version    | Note                                              |
-| ---------- | ---------- | ------------------------------------------------- |
-| Node.js    | `>=24.0.0` | Node.js 24 "Krypton" is the Active LTS line       |
-| pnpm       | `11.10.0`  | pinned through `packageManager`                   |
-| TypeScript | `^6.0.3`   | ESM-only, strict, project references              |
-| Vitest     | `^4.1.10`  | `vitest.config.ts`; see `docs/designs/testing.md` |
+- npm workspaces で公開用のパッケージと内部用のパッケージを管理します。
+- Vite+ の設定はルートの `vite.config.ts` にまとめます。
+- 開発環境の要件は[互換性ポリシー](../compatibility.md)に従います。
 
-These are the versions the repository requires today. The supported operating
-systems, module format, upgrade policy, and position on Bun and Deno are in
-[`docs/designs/compatibility.md`](../compatibility.md), with the reasoning recorded in
-[ADR 0001](../../decisions/0001-runtime-and-package-compatibility.md).
+### ビルド
 
-TypeScript 7, the native compiler, was evaluated and not adopted for this
-foundation: at the time of writing its first stable release was eighteen days
-old. A compiler is the single highest-blast-radius dependency in a TypeScript
-monorepo, so the mature `6.x` line was chosen instead. Adopting TypeScript 7 is
-a decision worth its own evaluation once it has soaked.
+`npm run build` は Tailwind CSS でスタイルを生成してから、`vp run` で
+`packages/*` のビルドを実行します。各パッケージの `vp pack` はルートの設定を読み込みます。
+公開用のエントリーポイントは各パッケージの `src/index.ts` と CLI の `src/bin.ts` です。
 
-### Supply-chain settings
+`fixedExtension: false` で出力を `.js` と `.d.ts` にそろえます。
+これで既存の `exports` と `bin` が指すファイル名を維持できます。
+初回の `npm ci` では CLI のビルド前で実行ファイルが存在しないため、
+ビルド後に `npm rebuild tsumugu --ignore-scripts` でローカルのコマンドをリンクします。
+`tests/packaging.test.ts` が `npm pack` で作ったアーカイブを検査します。
 
-`pnpm-workspace.yaml` sets two deliberate constraints:
+### 静的チェックとテスト
 
-- `minimumReleaseAge: 30240` (21 days) delays adoption of freshly published
-  versions, so a compromised release has a window to be detected before it can
-  enter the lockfile.
-- `onlyBuiltDependencies: []` states explicitly that no dependency may run
-  install scripts. pnpm blocks them by default; declaring the empty allowlist
-  makes any future exception appear in a diff.
+`vp check` は Oxfmt によるフォーマット検査、Oxlint による lint、型チェックを実行します。
+型情報を使い、処理し忘れた Promise や安全に扱えていない `any` を検出します。
 
-## Build model
+各パッケージの `tsconfig.json` はテストを除外します。
+ルートの `tsconfig.json` ではテストと Vite+ の設定を型チェックします。
+jsdom を使うテストに必要な DOM の型はこの設定でだけ有効にします。
 
-TypeScript project references drive the build. The root `tsconfig.json` is a
-solution file containing no sources of its own; it only orders the referenced
-projects. `tsc --build` therefore resolves cross-package types and build order
-without a task orchestrator.
-
-A task orchestrator such as Turborepo is not used. With three workspaces and one
-dependency edge it would add configuration and a dependency without improving
-build correctness or speed. This should be revisited if the graph grows enough
-that build ordering or caching becomes a real cost.
-
-Test files are excluded from the package build projects so they cannot reach
-`dist/`. They are type-checked instead by `tsconfig.test.json`, a single
-non-composite project covering `tests/`, the colocated tests under
-`packages/*/src`, and `vitest.config.ts`. One project for all tests is simpler
-than a parallel test project per package, and it cannot drift out of step with
-the build projects.
-
-That layout is also why `eslint.config.js` lists its TypeScript projects
-explicitly instead of using typescript-eslint's project service: the service
-resolves each file through the _nearest_ `tsconfig.json`, which for a colocated
-test is the package build project that deliberately excludes it.
-
-## Commands
-
-All commands run from the repository root.
-
-| Command                 | Behaviour                                            |
-| ----------------------- | ---------------------------------------------------- |
-| `pnpm install`          | installs the workspace, using the committed lockfile |
-| `pnpm format`           | formats every supported file with Prettier           |
-| `pnpm format:check`     | reports unformatted files without changing them      |
-| `pnpm lint`             | runs type-aware ESLint over the workspace            |
-| `pnpm lint:fix`         | applies the fixes ESLint can make safely             |
-| `pnpm build`            | `tsc --build`, emits `dist/` for each package        |
-| `pnpm typecheck`        | builds the packages, then type-checks `tests/`       |
-| `pnpm test`             | builds, then runs Vitest                             |
-| `pnpm test:watch`       | re-runs affected tests as files change               |
-| `pnpm test:coverage`    | builds, then runs the suite with coverage            |
-| `pnpm check:boundaries` | builds, then checks the dependency and export rules  |
-| `pnpm check`            | formatting, linting, types and tests; the local gate |
-| `pnpm clean`            | removes build output and TypeScript build info       |
-
-`pnpm test` builds first on purpose. `tests/cli.test.ts` executes the emitted
-`packages/cli/dist/bin.js` in a child process, so it can only pass against real
-build output. `tsc --build` is incremental, so repeat runs are cheap.
-
-`pnpm check` composes only non-mutating steps, so it is safe to run before
-committing and is the command CI should use.
-
-Each package also exposes `build`, `typecheck` and `lint`. At package level
-`typecheck` runs `tsc --build`, which is the same command as `build`: with
-project references, type checking and emit are a single pass, and
-`tsc --build --noEmit` is rejected outright because a referenced project may not
-disable emit.
-
-## Code quality tooling
-
-Prettier formats. ESLint checks correctness. The split is strict, and it is what
-keeps the two tools from fighting.
-
-| Tool         | Owns                                                         | Configuration                           |
-| ------------ | ------------------------------------------------------------ | --------------------------------------- |
-| Prettier     | all formatting: TypeScript, JavaScript, JSON, Markdown, YAML | `prettier.config.js`, `.prettierignore` |
-| ESLint       | correctness only, with type information                      | `eslint.config.js`                      |
-| EditorConfig | editor defaults before any tool runs                         | `.editorconfig`                         |
-
-`eslint-config-prettier` is deliberately **not** a dependency. ESLint's
-formatting rules are no longer part of the recommended sets, and no stylistic
-rule is enabled here, so there is no overlap to disable.
-
-ESLint uses `recommendedTypeChecked` from typescript-eslint. Floating promises,
-misused promises, and unsafe `any` flow are invisible without type information,
-so the non-type-checked preset
-would not be enough. Import ordering is **not** enforced: it is a stylistic
-concern that Prettier does not touch, and adding a plugin for it would spend a
-dependency on diff aesthetics rather than correctness. Unused code is caught
-twice over, by `noUnusedLocals`/`noUnusedParameters` in TypeScript and by
-`@typescript-eslint/no-unused-vars`.
-
-Biome was evaluated as a single-tool replacement for both. It was rejected on a
-measured fact rather than a preference: version 2.5.2 does not format Markdown
-or YAML, reporting "No files were processed" for both. Tsumugu is a
-documentation project whose repository is mostly Markdown, so a formatter that
-cannot format Markdown does not cover the repository. Its `noFloatingPromises`
-rule is also still in the nursery group. Pairing Biome with Prettier would mean
-running two formatting systems, which is worse than running one.
+`vp test` はリポジトリ全体を対象にします。CLI のテストがビルド済みのバイナリを起動するため、
+新しいチェックアウトでは最初にビルドが必要です。個別のコマンドは[テスト手順](../testing.md)を参照してください。

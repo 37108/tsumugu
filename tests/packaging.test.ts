@@ -2,32 +2,26 @@ import { execFile } from "node:child_process";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
+import { repositoryRoot } from "./helpers/paths.js";
 import {
   readWorkspaceManifests,
   type WorkspaceManifest,
 } from "./helpers/workspace-manifests.js";
 
-/**
- * What a consumer would actually receive.
- *
- * A package can pass every other test in this repository and still be broken
- * once published: `files` may omit the build output, a dependency may be
- * declared in the wrong section, or a workspace protocol may survive into the
- * tarball. None of that is visible from inside the workspace, where everything
- * resolves through symlinks.
- *
- * So this packs each package the way a release would and reads the result.
- * Packing is slow — one child process per package — which is why it is one test
- * file at the repository level rather than a check inside each package.
- */
+interface PackedManifest {
+  name: string;
+  version: string;
+  dependencies?: Record<string, string>;
+}
 
 let manifests: readonly WorkspaceManifest[];
 let packDirectory: string;
 
 /** Files inside a packed tarball, without the `package/` prefix npm adds. */
 const contents = new Map<string, readonly string[]>();
+const packed = new Map<string, PackedManifest>();
 
 function run(
   command: string,
@@ -35,9 +29,9 @@ function run(
   cwd: string,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    // On Windows, npm and pnpm are .cmd shims, and Node refuses to spawn a
+    // On Windows, npm uses a .cmd shim, and Node refuses to spawn a
     // .cmd without a shell. tar is a real executable everywhere.
-    const shell = process.platform === "win32";
+    const shell = process.platform === "win32" && command === "npm";
 
     execFile(command, [...args], { cwd, shell }, (error, stdout, stderr) => {
       if (error === null) {
@@ -57,18 +51,23 @@ beforeAll(async () => {
   );
   packDirectory = await mkdtemp(path.join(tmpdir(), "tsumugu-pack-"));
 
-  for (const manifest of manifests) {
-    await run(
-      "npm",
-      ["pack", "--pack-destination", packDirectory],
-      manifest.directory,
-    );
-  }
+  await run(
+    "npm",
+    ["pack", "--workspace=./packages", "--pack-destination", packDirectory],
+    repositoryRoot,
+  );
 
   for (const file of await readdir(packDirectory)) {
+    const json = await run(
+      "tar",
+      ["-xOf", file, "package/package.json"],
+      packDirectory,
+    );
+    const manifest = JSON.parse(json) as PackedManifest;
+    packed.set(manifest.name, manifest);
     const listing = await run("tar", ["-tf", file], packDirectory);
     contents.set(
-      file,
+      manifest.name,
       listing
         // Windows tar ends its lines with \r\n, and a stray \r makes every
         // file name compare unequal to itself.
@@ -84,17 +83,8 @@ afterAll(async () => {
   await rm(packDirectory, { recursive: true, force: true });
 });
 
-/** The tarball a package produced, found by its name rather than its version. */
 function tarballFor(manifest: WorkspaceManifest): readonly string[] {
-  // Matched up to the version digit, because bare "tsumugu-" is also the
-  // prefix of every other package's tarball.
-  const prefix = `${manifest.name.replace("@", "").replace("/", "-")}-`;
-  const [, files] =
-    [...contents.entries()].find(
-      ([file]) =>
-        file.startsWith(prefix) && /^\d/u.test(file.slice(prefix.length)),
-    ) ?? [];
-
+  const files = contents.get(manifest.name);
   if (files === undefined) {
     throw new Error(`no tarball was produced for ${manifest.name}`);
   }
@@ -118,6 +108,26 @@ describe("published packages", () => {
   it("packs every publishable package", () => {
     expect(manifests.length).toBeGreaterThan(0);
     expect(contents.size).toBe(manifests.length);
+  });
+
+  it("packs matching versions and installable internal dependencies", () => {
+    for (const manifest of manifests) {
+      const published = packed.get(manifest.name);
+      expect(published?.version, manifest.name).toBe(manifest.version);
+      expect(published?.dependencies ?? {}, manifest.name).toEqual(
+        Object.fromEntries(manifest.dependencies),
+      );
+      for (const [name, range] of Object.entries(
+        published?.dependencies ?? {},
+      )) {
+        expect(range).not.toMatch(/^workspace:/);
+        if (packed.has(name)) {
+          expect(range, `${manifest.name} -> ${name}`).toBe(
+            packed.get(name)?.version,
+          );
+        }
+      }
+    }
   });
 
   it("ships the build output", () => {

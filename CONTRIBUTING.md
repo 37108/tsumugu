@@ -28,73 +28,42 @@ Please read:
 
 Tsumugu is currently experimental and pre-alpha. Internal APIs may change freely. No API should be treated as stable unless it is explicitly documented as public and stable.
 
-## Local development
+## 開発環境
 
-Tsumugu is a pnpm workspace. Node.js 24 or newer is required; pnpm is pinned
-through the `packageManager` field, so a recent pnpm will switch to the correct
-version automatically.
+Node.js 24.11 以降の 24 系または 26 以上と npm を使います。
+npm のバージョンはルートの `package.json` の `packageManager` で確認できます。
 
 ```bash
-pnpm install
-pnpm check
+npm ci
+npm run check
 ```
 
-| Command                 | Behaviour                                                              |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `pnpm format`           | formats every supported file with Prettier                             |
-| `pnpm format:check`     | reports unformatted files without changing them                        |
-| `pnpm lint`             | runs type-aware ESLint over the workspace                              |
-| `pnpm lint:fix`         | applies the fixes ESLint can make safely                               |
-| `pnpm build`            | compiles every package to `dist/`                                      |
-| `pnpm typecheck`        | builds the packages, then type-checks `tests/`                         |
-| `pnpm test`             | builds, then runs the test suite                                       |
-| `pnpm test:watch`       | re-runs affected tests as files change                                 |
-| `pnpm test:coverage`    | builds, then runs the suite with coverage                              |
-| `pnpm check:boundaries` | checks the dependency direction and export surface                     |
-| `pnpm check`            | formatting, linting, types and tests; the local gate                   |
-| `pnpm docs`             | builds, then serves this repository's own `docs/`                      |
-| `pnpm bench`            | measures build and rebuild cost on a generated site                    |
-| `pnpm styles`           | recompiles the shell and theme stylesheets from their Tailwind sources |
-| `pnpm clean`            | removes build output                                                   |
+`npm run check` は全パッケージをビルドしてから `vp check` と `vp test` を実行します。
+Vite+ はリポジトリにインストールされるため、個別のコマンドは `npm exec -- vp` から実行できます。
 
-`pnpm docs` serves the documentation you are reading through Tsumugu itself, on
-localhost, with watch mode on: edit a file under `docs/` and the open page
-reloads. It is the fastest way to see what a change to the pipeline does to a
-real project. `tests/self-hosting.test.ts` runs the same thing in CI. A broken
-link or an untitled page in `docs/` fails the suite.
+| コマンド                            | 用途                                          |
+| ----------------------------------- | --------------------------------------------- |
+| `npm run build`                     | CSS と全パッケージの JavaScript、型定義を生成 |
+| `npm run format`                    | Oxfmt で整形                                  |
+| `npm exec -- vp check`              | フォーマット、型情報を使った lint、型チェック |
+| `npm exec -- vp lint packages/core` | core のみを lint                              |
+| `npm test`                          | ビルド後に全テストを実行                      |
+| `npm run test:watch`                | ビルド後にテストを監視モードで実行            |
+| `npm run test:coverage`             | ビルド後にカバレッジを計測                    |
+| `npm run check:boundaries`          | パッケージの依存関係と公開 API を確認         |
+| `npm run docs`                      | このリポジトリのドキュメントをローカルで配信  |
+| `npm run docs:build`                | GitHub Pages 用のサイトを生成                 |
+| `npm run bench`                     | サイトのビルドと再ビルドにかかる時間を計測    |
+| `npm run clean`                     | 各パッケージのビルド結果を削除                |
 
-`pnpm check` never modifies files: it uses `format:check` rather than `format`,
-so it can be run safely before committing and in CI. Use `pnpm format` and
-`pnpm lint:fix` to apply changes.
+`shell.css` と `theme.css` を編集したら `npm run styles` で `stylesheet.ts` を更新し、生成結果もコミットします。
+Tailwind CSS は開発時だけ使い、配信する HTML に生成済みの CSS を埋め込みます。
 
-The shell's and the default theme's stylesheets are authored in Tailwind's
-vocabulary (`shell.css`, `theme.css`) and compiled by `pnpm styles` into the
-TypeScript constants that ship. The output is still one inline stylesheet per
-owner, so the content-security policy and the zero-runtime-dependency rule are
-untouched. Edit the CSS, never the generated file; `tests/styles.test.ts`
-fails when the two drift.
+## CI
 
-Prettier owns formatting and ESLint owns correctness. There is deliberately no
-overlap between them, so no rule needs to be disabled to keep the peace. Do not
-add stylistic lint rules.
-
-Individual packages expose `build`, `typecheck` and `lint`, so a single package
-can be checked with `pnpm --filter tsumugu-core run lint`.
-
-`docs/designs/architecture/workspaces.mdx` describes the workspace layout, the allowed
-dependency direction, and the toolchain versions. `docs/designs/testing.md` describes
-the test layers, where each kind of test belongs, and the file-system helpers.
-
-## Continuous integration
-
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`.
-It runs the same commands documented above, one per step, so a failed run names
-the command that failed. Linux runs every gate; macOS and Windows run the build
-and tests, which are the parts that can behave differently per platform.
-
-If `pnpm check` passes locally, CI should agree. When it does not, the
-difference is almost always a path assumption or a line ending. See
-`docs/designs/testing.md`.
+Linux でビルド、静的チェック、依存関係の検査、カバレッジ付きテストを実行します。
+Linux で成功したら macOS と Windows でもビルドとテストを実行します。
+パッケージ間の import は `dist/` の型定義を参照するため、ビルドは静的チェックより先に実行します。
 
 ## Contribution workflow
 
@@ -103,7 +72,7 @@ difference is almost always a path assumption or a line ending. See
 3. Keep each pull request focused on one coherent change.
 4. Add or update tests for behavioral changes.
 5. Update documentation when behavior, architecture, or user-facing expectations change.
-6. Add a changeset when the change affects a publishable package: `pnpm changeset`. See [`docs/designs/releasing.md`](docs/designs/releasing.md).
+6. Add a changeset when the change affects a publishable package: `npm run changeset`. See [`docs/designs/releasing.md`](docs/designs/releasing.md).
 
 ## Design expectations
 

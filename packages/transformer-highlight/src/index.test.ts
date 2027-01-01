@@ -4,7 +4,7 @@ import {
   type DocumentNode,
   type SourcePath,
 } from "tsumugu-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   createHighlightTransformer,

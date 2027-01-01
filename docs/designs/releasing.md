@@ -6,7 +6,7 @@ description: How Tsumugu's packages are versioned, published, and what pre-alpha
 
 ## What is published
 
-Everything under `packages/` is published to npm under the `@tsumugu` scope.
+公開対象は `packages/` 以下の `tsumugu` と `tsumugu-*` です。
 `internal/` workspaces never are: they are development tooling, and a consumer
 installing a published package must never end up needing one.
 
@@ -58,141 +58,64 @@ There is no other announcement channel yet. The changelog is the communication,
 which is one more reason changesets are written for the person upgrading rather
 than the person who made the change.
 
-## Making a change
+## リリースの準備
 
-```bash
-pnpm changeset          # describe the change and choose the bump
-```
+1. 利用者に影響する変更には `npm run changeset` で変更内容とバージョンの上げ方を記録します。
+2. `main` にマージすると Changesets がバージョン更新用の PR を作成または更新します。
+3. PR で全パッケージのバージョン、内部依存、変更履歴、ロックファイルを確認します。
+4. バージョン更新用の PR をマージすると、リリース用のワークフローが検査後に npm へ公開します。
 
-That writes a Markdown file under `.changeset/`, which is reviewed with the code
-it describes. A test, comment, or internal refactor that consumers cannot
-observe needs no changeset.
+`npm run version-packages` は Changesets でバージョンを更新し、CLI が表示するバージョンを同期します。
+続けて `npm install --package-lock-only` で `package-lock.json` を更新します。
 
-## Publishing
+## npm の認証
 
-The release workflow does both halves, and which one it does depends on what is
-on `main`:
+GitHub Actions の `release.yml` が npm の Trusted Publishing を使います。
+`id-token: write` で発行した OIDC トークンを使うため、GitHub の Secrets に `NPM_TOKEN` は不要です。
+公開したパッケージにはコミットとワークフローを示す provenance が付きます。
 
-1. **With unreleased changesets**, it opens or updates a pull request titled
-   `chore: version packages`, containing the version bumps and the changelog
-   entries those changesets describe.
-2. **When that pull request is merged**, it runs the full gate and publishes.
+### 新しいパッケージを追加するとき
 
-So publishing is a merge, reviewed like any other, rather than a command
-somebody runs on a laptop at the end of a long day.
+- バージョン更新用の PR をマージする前に、新しい名前を npm に登録します。
+- 初回に手動公開する場合はリポジトリのルートで `npm run check` を実行し、
+  認証済みの環境から対象を明示して `npm publish --workspace=<パッケージ名>` を実行します。
+- npm のパッケージ設定で `37108/tsumugu` の `release.yml` を Trusted Publisher に登録し、
+  直接公開する権限を有効にします。[npm の設定手順](https://docs.npmjs.com/trusted-publishers/)に従って初回の公開を確認します。
 
-### Credentials
+Changesets はパッケージごとに公開します。新しいパッケージだけが未登録だと、
+そのパッケージに依存する CLI をインストールできないことがあります。`0.4.0` では MDX レンダラーが未公開のまま CLI が公開されました。
+公開時の 404 は認証や Trusted Publisher の設定が原因でも発生します。
 
-Publishing uses npm's trusted publishing: the workflow asks GitHub for a
-short-lived token through `id-token: write`, and npm verifies it. There is no
-`NPM_TOKEN` in repository secrets, because a long-lived token is a credential
-that leaks once and works forever.
+`0.7.0` では手動で公開したパッケージの依存に `workspace:*` が残り、npm でインストールできませんでした。
+現在は内部依存に実際のバージョンを記載し、テストで参照先のバージョンと照合します。
 
-`NPM_CONFIG_PROVENANCE` is on, so each published package carries a signed
-statement of the commit and workflow that built it.
+## 公開前の検査
 
-### Before the first publish
+`npm run release` は `vp run check` が成功した場合だけ `changeset publish` を実行します。
+`tests/packaging.test.ts` は各パッケージの `npm pack` の結果を検査します。
 
-The npm organisation must be configured to trust this repository's release
-workflow. Until that is done the publish step fails with an authorization error,
-which is the correct failure: nothing is published by accident.
+- JavaScript と型定義が含まれていること
+- ソース、テスト、ビルドの中間ファイルが含まれていないこと
+- `exports` と `bin` が指すファイルがすべて存在すること
 
-### Before the first publish of a _new_ package
+## 依存関係と配布元
 
-Trusted publishing verifies a publisher that was configured **on a package that
-already exists**. A name the registry has never seen has no configuration to
-check, so the publish fails with `404 Not Found - PUT`, not with an
-authorization error. Adding a workspace is therefore two acts, and only the
-second is automatic:
+`npm run sbom` は `@cyclonedx/cyclonedx-npm` で本番の依存関係を CycloneDX 1.7 形式の
+`sbom.cyclonedx.json` に出力します。npm 標準の SBOM は開発用と本番用の両方で使う
+`esbuild` などが `--omit=dev` で除外されたため、このツールを使っています。
+`tests/licenses.test.ts` が同じ出力を使ってライセンスを確認します。
 
-1. A maintainer publishes the new package once, by hand, from a machine
-   authenticated to npm, **with `pnpm publish` rather than `npm publish`**.
-   This is what creates the name.
-2. That package is configured on npmjs.com to trust this repository's release
-   workflow, exactly as the others are. Every later version publishes itself.
-
-Do step 1 **before** merging the version pull request that first releases the
-package. Changesets publishes each package independently, so a missing name
-does not stop the rest: the release succeeds for everything else and leaves
-whatever depends on the new package pointing at a version nobody can install.
-
-`pnpm publish` matters more than it looks. Workspace dependencies are written
-`"tsumugu-core": "workspace:*"`, which means something only inside this
-repository. pnpm replaces it with the real version as it packs; npm publishes it
-verbatim, and npm cannot install what it then reads back. The package appears on
-the registry, `npm view` shows it, and every install of it fails.
-
-That is not hypothetical either. On 2026-07-30, `tsumugu-transformer-mermaid`
-and `tsumugu-renderer-openapi` were created by hand with `npm publish`, and both
-shipped `workspace:*` as their dependency on core. `tsumugu@0.7.0` was
-uninstallable a second time, for a different reason than the first, and the fix
-was another release.
-
-That is not hypothetical. On 2026-07-29, `0.4.0` shipped
-`tsumugu-renderer-mdx` for the first time. Eight packages published, that one
-404'd, and `tsumugu@0.4.0` — which depends on it — was uninstallable until the
-name was created by hand. The release step reported the failure loudly and
-correctly; nothing checked for it beforehand, which is why this section
-exists.
-
-### Reading a 404 from the registry
-
-`404 Not Found - PUT` does not mean the registry is missing something. npm
-answers an unauthorized publish of a name that does not exist with 404 rather
-than 401, so that nobody can discover private names by watching status codes.
-Two different problems therefore produce the identical error, and it is worth
-knowing which one you have before changing anything:
-
-- **Publishing by hand.** Check the credential first:
-  `npm whoami --registry=https://registry.npmjs.org/`. A 401 there means the
-  token is missing or expired — including when a default registry points
-  somewhere else, because `npm login` without `--registry` authenticates
-  against that other host and leaves npmjs.org untouched.
-- **Publishing from the release workflow.** The credential is short-lived and
-  comes from the trusted publisher configured on the package, so a 404 means
-  the name has no such configuration: the two steps above have not been done.
-
-## What a release checks
-
-`pnpm run release` runs formatting, linting, type checking, and the full test
-suite through `pnpm check`. `tests/packaging.test.ts` is part of that gate. It
-packs every
-publishable package and inspects the tarball a consumer would receive:
-
-- the build output is present, with type declarations;
-- no `src/`, no tests, no build state;
-- every path in `exports` and `bin` exists inside the tarball.
-
-Those are the failures that pass every other test and only appear after
-publication.
-
-## What ships, and where it came from
-
-Two artifacts answer the two supply-chain questions:
-
-- **`pnpm run sbom`** writes `sbom.cyclonedx.json`: every production dependency
-  of the published packages in CycloneDX 1.7, generated by pnpm's own `sbom`
-  command, using the same resolution that installs the packages, so the inventory
-  cannot disagree with the installation it describes. Generate it at release
-  time and attach it to the GitHub release.
-- **npm provenance** is on in the release workflow, so each published package
-  carries a signed attestation of the commit and workflow that built it. Verify
-  it with `npm audit signatures`.
-
-`tests/licenses.test.ts` runs in the ordinary suite and fails if any production
-dependency's license leaves the allowed permissive set, so a copyleft license
-arriving through a transitive update is a red build rather than a surprise in
-somebody's legal review.
+公開後の署名と provenance は `npm audit signatures` で検証できます。
 
 ## Maintainer checklist
 
-- [ ] `pnpm check` passes on `main`.
+- [ ] `npm run check` passes on `main`.
 - [ ] Every user-visible change since the last release has a changeset.
 - [ ] The version pull request's changelog reads as something a user can act on.
 - [ ] `docs/designs/compatibility.md` still describes the supported runtimes.
 - [ ] Anything newly public is deliberate: check the export lists in
       `tests/boundaries.test.ts` against what the release adds.
-- [ ] Run `pnpm run sbom` and attach `sbom.cyclonedx.json` to the GitHub release.
+- [ ] Run `npm run sbom` and attach `sbom.cyclonedx.json` to the GitHub release.
 - [ ] Merge the version pull request and watch the workflow publish.
 - [ ] Install the published CLI in an empty directory and serve a document with
       it. The registry is the only place where a broken package is real.

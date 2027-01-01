@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { drawSequence } from "./draw.js";
 import { parseDiagram, type SequenceDiagram } from "./parse.js";

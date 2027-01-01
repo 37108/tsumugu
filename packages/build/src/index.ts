@@ -208,8 +208,14 @@ export async function buildStatic(
     }
   }
 
-  const { root, outDir, origin, clean, siteName, ...composition } = options;
-  void clean;
+  const {
+    root,
+    outDir,
+    origin,
+    clean: _clean,
+    siteName,
+    ...composition
+  } = options;
 
   const site = await createSite({
     root,

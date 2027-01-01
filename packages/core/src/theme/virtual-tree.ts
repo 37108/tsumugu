@@ -65,7 +65,10 @@ export interface TrustedHtml {
 }
 
 export type VirtualNode =
-  VirtualElement | VirtualText | VirtualFragment | TrustedHtml;
+  | VirtualElement
+  | VirtualText
+  | VirtualFragment
+  | TrustedHtml;
 
 /**
  * What a theme may pass as a child.

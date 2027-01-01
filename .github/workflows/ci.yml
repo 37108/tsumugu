@@ -18,17 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The minimum supported runtime from docs/designs/compatibility.md. CI validates the
-  # baseline, because code that only works on a newer Node.js would otherwise
-  # pass here and fail for users.
   NODE_VERSION: "24"
-
-# Third-party actions are pinned to an immutable commit rather than a tag. A tag
-# can be moved to point at different code; a commit cannot. The version chosen
-# for each is also at least 21 days old, matching the minimumReleaseAge policy
-# applied to npm dependencies in pnpm-workspace.yaml.
-#
-# tests/workflows.test.ts fails if any of these constraints is dropped.
 
 jobs:
   check:
@@ -38,50 +28,26 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Must run before setup-node, which needs pnpm on PATH to resolve the
-      # store location for its cache. The version comes from the packageManager
-      # field, so it cannot drift from what contributors run locally.
-      - name: Install pnpm
-        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
-
       - name: Install Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          cache: npm
 
-      # The lockfile is authoritative. Without this flag pnpm would silently
-      # resolve new versions and CI would test something the repository does not
-      # describe.
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
-      # Build first. Type-aware linting resolves a package's imports through
-      # the declarations its dependencies emit, so linting a package that
-      # imports another one fails with "a type that cannot be resolved" until
-      # those exist. This is invisible locally, where dist/ is usually already
-      # there from a previous run.
       - name: Build
-        run: pnpm run build
+        run: npm run build
 
-      # Each remaining gate is its own step so a failed run names the command
-      # that failed. Locally the same gates run as a single `pnpm check`.
-      - name: Check formatting
-        run: pnpm run format:check
+      - name: Check formatting, lint and types
+        run: npm exec -- vp check
 
-      - name: Lint
-        run: pnpm run lint
-
-      - name: Type-check
-        run: pnpm run typecheck
-
-      # Run before the full suite so an architecture violation is reported as
-      # itself rather than as one failure among many.
       - name: Check dependency boundaries
-        run: pnpm run check:boundaries
+        run: npm exec -- vp test tests/boundaries.test.ts tests/workspace.test.ts
 
       - name: Test with coverage
-        run: pnpm run test:coverage
+        run: npm exec -- vp test --coverage
 
   platform:
     name: Tests (${{ matrix.os }}, Node 24)
@@ -99,21 +65,14 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
-
       - name: Install Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
-      # Only the suites that can behave differently per platform: path
-      # separators, temporary directories, and spawning the built binary.
-      # Formatting, linting and type checking are platform-independent and are
-      # already covered by the ubuntu job.
       - name: Test
-        run: pnpm run test
+        run: npm test

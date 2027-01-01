@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot } from "./helpers/paths.js";
 
@@ -27,7 +27,7 @@ describe("generated stylesheets", () => {
       },
     );
 
-    expect(outcome.stderr, "run: pnpm styles").not.toContain("stale");
+    expect(outcome.stderr, "run: npm run styles").not.toContain("stale");
     expect(outcome.code).toBe(0);
   }, 30_000);
 });

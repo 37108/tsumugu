@@ -21,8 +21,8 @@ cheap to measure, not because it is close to mattering.
 ## Running it
 
 ```bash
-pnpm run bench           # 200 documents
-pnpm run bench 1000      # a larger project
+npm run bench           # 200 documents
+npm run bench 1000      # a larger project
 ```
 
 The fixture is generated: documents with front matter, headings, a code block, a
@@ -71,5 +71,5 @@ fails for reasons that have nothing to do with the change under review. It
 catches the shape of a regression, such as rebuilds no longer being incremental, rather than
 its size.
 
-Real numbers come from `pnpm run bench`, run by a person, on a machine they can
+Real numbers come from `npm run bench`, run by a person, on a machine they can
 name.

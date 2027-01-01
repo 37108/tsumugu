@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot } from "./helpers/paths.js";
 import {
@@ -21,8 +21,8 @@ import {
 /** Minimum supported Node.js version, as declared in `engines.node`. */
 const nodeEngineRange = ">=24.0.0";
 
-/** The pinned package manager must name an exact pnpm version, never a range. */
-const pinnedPackageManagerPattern = /^pnpm@\d+\.\d+\.\d+$/;
+/** The pinned package manager must name an exact npm version, never a range. */
+const pinnedPackageManagerPattern = /^npm@\d+\.\d+\.\d+$/;
 
 /**
  * Export conditions that would expose a CommonJS entry point. The repository is
@@ -62,9 +62,9 @@ beforeAll(async () => {
 });
 
 describe("Node.js baseline", () => {
-  it("declares the documented minimum at the repository root", () => {
+  it("requires a development runtime supported by Vite+", () => {
     const engines = rootManifest["engines"];
-    expect(engines).toEqual({ node: nodeEngineRange });
+    expect(engines).toEqual({ node: "^24.11.0 || >=26.0.0" });
   });
 
   it("declares the same minimum in every publishable package", () => {
@@ -78,11 +78,8 @@ describe("Node.js baseline", () => {
     }
   });
 
-  it("enforces the range at install time rather than only documenting it", async () => {
-    const config = await readFile(
-      path.join(repositoryRoot, "pnpm-workspace.yaml"),
-      "utf8",
-    );
+  it("enforces engine and dependency policies during installation", async () => {
+    const config = await readFile(path.join(repositoryRoot, ".npmrc"), "utf8");
     const settings = config
       .split("\n")
       .map((line) => line.replace(/#.*$/, "").trim())
@@ -90,12 +87,14 @@ describe("Node.js baseline", () => {
 
     // Without this, engines.node is advisory and an unsupported runtime fails
     // later with an unrelated error instead of at install time.
-    expect(settings).toContain("engineStrict: true");
+    expect(settings).toContain("engine-strict=true");
+    expect(settings).toContain("ignore-scripts=true");
+    expect(settings).toContain("min-release-age=21");
   });
 });
 
 describe("package manager", () => {
-  it("pins an exact pnpm version", () => {
+  it("pins an exact npm version", () => {
     const packageManager = rootManifest["packageManager"];
     expect(typeof packageManager).toBe("string");
     expect(packageManager).toMatch(pinnedPackageManagerPattern);
@@ -156,7 +155,7 @@ describe("documentation", () => {
     if (typeof packageManager !== "string") {
       return;
     }
-    const version = packageManager.replace(/^pnpm@/, "");
+    const version = packageManager.replace(/^npm@/, "");
     expect(policy).toContain(version);
   });
 

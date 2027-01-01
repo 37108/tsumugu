@@ -11,7 +11,7 @@ break something.
 Serve one:
 
 ```bash
-pnpm build
+npm run build
 node packages/cli/dist/bin.js dev examples/handbook
 ```
 

@@ -1,5 +1,5 @@
 import { startDev, type DevResult } from "tsumugu";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import {
   withTemporaryDirectory,
@@ -51,7 +51,7 @@ async function serveFixture(
 }
 
 const page =
-  "---\ntitle: Getting started\n---\n\n# Getting started\n\nRun `pnpm tsumugu dev`.\n";
+  "---\ntitle: Getting started\n---\n\n# Getting started\n\nRun `npx tsumugu dev`.\n";
 
 describe("a directory with one Markdown file", () => {
   it("is served at / with a successful status and HTML content type", async () => {
@@ -76,7 +76,7 @@ describe("a directory with one Markdown file", () => {
       expect(html).toContain("<title>Getting started</title>");
       expect(html).toContain('<h1 id="getting-started">Getting started');
       // Inline code survived the AST, the theme and the serializer.
-      expect(html).toContain("<code>pnpm tsumugu dev</code>");
+      expect(html).toContain("<code>npx tsumugu dev</code>");
     });
   });
 

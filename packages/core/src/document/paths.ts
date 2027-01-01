@@ -35,7 +35,11 @@ export type SourceFormat = "markdown" | "mdx" | "html" | "openapi";
 
 /** Why a candidate path could not become a {@link SourcePath}. */
 export type PathRejection =
-  "empty" | "absolute" | "traversal" | "empty-segment" | "not-a-route";
+  | "empty"
+  | "absolute"
+  | "traversal"
+  | "empty-segment"
+  | "not-a-route";
 
 export interface PathError {
   readonly rejection: PathRejection;

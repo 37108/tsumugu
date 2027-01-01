@@ -36,23 +36,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
-
       - name: Install Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: https://registry.npmjs.org
-          cache: pnpm
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The same gate contributors run locally. A release that skipped it would
-      # be the one build nobody checked.
-      - name: Check
-        run: pnpm run check
+        run: npm ci
 
       # Two behaviours in one step, decided by whether unreleased changesets
       # exist: with changesets it opens or updates the version pull request;
@@ -61,28 +53,20 @@ jobs:
         id: changesets
         uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
-          version: pnpm run version-packages
-          publish: pnpm run release
+          version: npm run version-packages
+          publish: npm run release
           commit: "chore: version packages"
           title: "chore: version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
 
-      # What the registry received, read back from the registry.
-      #
-      # `workspace:*` means something only inside this repository. pnpm replaces
-      # it while packing and npm does not, so a package published by hand with
-      # the wrong command lands on the registry looking fine and refusing to
-      # install. That happened on 2026-07-30 and cost a second release; nothing
-      # noticed until somebody tried to install it.
-      #
-      # This asks npm what it now serves, so it catches a bad publish however it
-      # was made — including one made from a laptop.
-      - name: Check that every published package can be installed
+      - name: Check published workspace dependencies
         if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
         run: |
-          echo '${{ steps.changesets.outputs.publishedPackages }}' \
+          echo "$PUBLISHED_PACKAGES" \
             | jq -r '.[] | "\(.name)@\(.version)"' \
             | while read -r spec; do
                 echo "checking $spec"

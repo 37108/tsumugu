@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { DocumentNode, SemanticNode, SemanticNodeType } from "./nodes.js";
 import { childrenOf, textContent, visit } from "./traverse.js";

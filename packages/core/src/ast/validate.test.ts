@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { DocumentNode, HeadingNode, SemanticNode } from "./nodes.js";
 import { findNodeProblems, isValidNode } from "./validate.js";

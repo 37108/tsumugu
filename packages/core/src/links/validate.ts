@@ -37,7 +37,11 @@ export const linkCodes = {
 } as const;
 
 export type LinkKind =
-  "external" | "mail" | "other-scheme" | "fragment" | "internal";
+  | "external"
+  | "mail"
+  | "other-scheme"
+  | "fragment"
+  | "internal";
 
 export interface ClassifiedLink {
   readonly kind: LinkKind;

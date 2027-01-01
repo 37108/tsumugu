@@ -1,8 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { repositoryRoot, toPosixPath } from "./helpers/paths.js";
+import { toPosixPath } from "./helpers/paths.js";
 import {
   findDependencyCycle,
   readRootManifest,
@@ -78,20 +76,12 @@ describe("workspace discovery", () => {
     ]);
   });
 
-  it("declares every workspace root in pnpm-workspace.yaml", async () => {
-    const config = await readFile(
-      path.join(repositoryRoot, "pnpm-workspace.yaml"),
-      "utf8",
+  it("declares exactly the expected npm workspace roots", async () => {
+    const root = await readRootManifest();
+    expect(root["workspaces"]).toEqual(
+      expect.arrayContaining(workspaceRoots.map((name) => `${name}/*`)),
     );
-    const globs = config
-      .split("\n")
-      .map((line) => line.replace(/#.*$/, "").trim())
-      .filter((line) => line.startsWith("- "))
-      .map((line) => line.slice(2).trim());
-
-    expect(globs).toEqual(
-      expect.arrayContaining(workspaceRoots.map((root) => `${root}/*`)),
-    );
+    expect(root["workspaces"]).toHaveLength(workspaceRoots.length);
   });
 
   it("reports workspace identifiers with POSIX separators", () => {
@@ -251,22 +241,18 @@ describe("package metadata", () => {
     }
   });
 
-  it("resolves workspace dependencies through the workspace protocol", () => {
-    const workspaceNames = new Set(manifests.map((manifest) => manifest.name));
-
+  it("pins internal dependencies to their local version", () => {
+    const versions = new Map(
+      manifests.map((item) => [item.name, item.version]),
+    );
     for (const manifest of manifests) {
-      const entries = [
-        ...manifest.dependencies.entries(),
-        ...manifest.devDependencies.entries(),
-      ];
-      for (const [dependency, range] of entries) {
-        if (!workspaceNames.has(dependency)) {
-          continue;
+      for (const [name, range] of [
+        ...manifest.dependencies,
+        ...manifest.devDependencies,
+      ]) {
+        if (versions.has(name)) {
+          expect(range, `${manifest.name} -> ${name}`).toBe(versions.get(name));
         }
-        expect(
-          range,
-          `${manifest.id} must depend on ${dependency} through the workspace protocol`,
-        ).toMatch(/^workspace:/);
       }
     }
   });

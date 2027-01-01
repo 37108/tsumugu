@@ -156,8 +156,8 @@ it is the alternative most likely to win once a second artifact exists.
 What had to be true, and what the implementation found:
 
 - **The size trigger, at a real scale.** Arrived for this site: 233 KB, 298
-  entries, 33 documents, from `pnpm run docs:build`. Still missing: the figure
-  at a thousand documents, which `pnpm run bench 1000` can produce and nobody
+  entries, 33 documents, from `npm run docs:build`. Still missing: the figure
+  at a thousand documents, which `npm run bench 1000` can produce and nobody
   has recorded, and what the fetch actually costs a reader — it happens once per
   session, after the search field is first focused. The 13% taken here is a
   constant factor; it does not change what happens at 7 MB.

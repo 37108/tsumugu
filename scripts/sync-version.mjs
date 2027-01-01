@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 /**
  * Copies the version Changesets wrote into the constant core exports.
  *
- * Runs as part of `pnpm run version-packages`, immediately after
+ * Runs as part of `npm run version-packages`, immediately after
  * `changeset version`, so the two files can only disagree between two lines of
  * one script. The constant stays a constant because reading the manifest at
  * import time broke in every environment whose `import.meta.url` is not a

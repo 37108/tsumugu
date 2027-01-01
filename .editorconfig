@@ -1,5 +1,5 @@
 # Editor-agnostic defaults, so contributors get consistent files before any
-# tool runs. Prettier remains the authority on formatting; these settings only
+# tool runs. Oxfmt remains the authority on formatting; these settings only
 # keep an editor from fighting it while typing.
 root = true
 

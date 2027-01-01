@@ -35,7 +35,7 @@ never pulls a compiler or a bundler into a project's graph.
 - **Status:** widely used, actively released, single vendor.
 - **Cost:** the largest of the four — a platform binary. It is imported lazily,
   at the first document that actually executes, so a root with no `.mdx` never
-  loads it, and its install script stays blocked (`pnpm-workspace.yaml`).
+  loads it, and its install script stays blocked (`.npmrc`).
 - **ESM and types:** ESM entry point, types included.
 - **Replacement:** contained. One `build` call in `executeToHtml`, plus the
   resolution plugin that enforces the root boundary.

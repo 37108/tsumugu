@@ -22,7 +22,10 @@ import type { SourcePath } from "../document/paths.js";
 
 /** Where a resolved title came from. */
 export type TitleSource =
-  "front-matter" | "html-title" | "heading" | "file-name";
+  | "front-matter"
+  | "html-title"
+  | "heading"
+  | "file-name";
 
 export interface ResolvedMetadata {
   readonly title: string;

@@ -1,0 +1,90 @@
+import { defineConfig } from "vite-plus";
+
+const generated = [
+  "**/dist/**",
+  "dist-docs/**",
+  "coverage/**",
+  ".pnpm-store/**",
+  "sbom.cyclonedx.json",
+];
+
+export default defineConfig({
+  fmt: {
+    printWidth: 80,
+    endOfLine: "lf",
+    sortPackageJson: false,
+    ignorePatterns: [...generated, "package-lock.json"],
+  },
+  lint: {
+    options: { typeAware: true, typeCheck: true },
+    plugins: ["typescript"],
+    categories: { correctness: "error" },
+    ignorePatterns: [...generated, "packages/renderer-mdx/test-fixtures/**"],
+    rules: {
+      "no-array-constructor": "error",
+      "no-case-declarations": "error",
+      "no-empty": "error",
+      "no-fallthrough": "error",
+      "no-prototype-builtins": "error",
+      "no-regex-spaces": "error",
+      "no-unexpected-multiline": "error",
+      "no-useless-assignment": "error",
+      "preserve-caught-error": "error",
+      "typescript/ban-ts-comment": "error",
+      "typescript/no-empty-object-type": "error",
+      "typescript/no-explicit-any": "error",
+      "typescript/no-namespace": "error",
+      "typescript/no-require-imports": "error",
+      "typescript/no-unnecessary-type-constraint": "error",
+      "typescript/no-unsafe-function-type": "error",
+    },
+    overrides: [
+      {
+        files: ["**/*.ts"],
+        rules: {
+          "no-var": "error",
+          "prefer-const": "error",
+          "prefer-rest-params": "error",
+          "prefer-spread": "error",
+          "typescript/no-floating-promises": "error",
+          "typescript/no-misused-promises": "error",
+          "typescript/no-unnecessary-type-assertion": "error",
+          "typescript/no-unsafe-argument": "error",
+          "typescript/no-unsafe-assignment": "error",
+          "typescript/no-unsafe-call": "error",
+          "typescript/no-unsafe-enum-comparison": "error",
+          "typescript/no-unsafe-member-access": "error",
+          "typescript/no-unsafe-return": "error",
+          "typescript/only-throw-error": "error",
+          "typescript/prefer-promise-reject-errors": "error",
+          "typescript/require-await": "error",
+          "typescript/restrict-plus-operands": "error",
+        },
+      },
+      {
+        files: ["**/*.js", "**/*.mjs"],
+        rules: { "no-undef": "error", "no-redeclare": "error" },
+      },
+      { files: ["scripts/**/*.mjs"], env: { node: true } },
+    ],
+  },
+  test: {
+    include: ["packages/*/src/**/*.test.ts", "tests/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov", "html"],
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["**/*.test.ts", "**/dist/**"],
+    },
+  },
+  pack: {
+    entry: ["src/index.ts"],
+    format: "esm",
+    platform: "node",
+    target: "node24",
+    fixedExtension: false,
+    dts: true,
+    sourcemap: true,
+    clean: true,
+  },
+});

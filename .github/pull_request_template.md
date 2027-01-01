@@ -6,7 +6,7 @@
 ## Evidence
 
 <!-- How you know it works: the tests you added or ran, output before and
-     after, a screenshot for anything visual. "pnpm check passes" is the floor,
+     after, a screenshot for anything visual. "npm run check passes" is the floor,
      not the evidence. -->
 
 ## Compatibility
@@ -15,7 +15,7 @@
      a changed diagnostic code, a changed default, a new dependency (justify it
      per CONTRIBUTING.md). Write "none" when true — after checking. -->
 
-- [ ] `pnpm check` passes
+- [ ] `npm run check` passes
 - [ ] Behavioral changes are covered by tests
 - [ ] A changeset exists, or the change is invisible to consumers
 - [ ] Documentation reflects the change, where it describes the changed behavior

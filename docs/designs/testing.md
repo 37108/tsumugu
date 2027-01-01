@@ -116,45 +116,24 @@ readily as it records correct behaviour.
 
 There are no snapshot files yet.
 
-## Coverage
+## カバレッジ
+
+`npm run test:coverage` はビルド後に `vp test --coverage` を実行します。
+V8 で計測した結果をターミナルに表示し、`coverage/` に LCOV と HTML のレポートを生成します。
+計測対象は `packages/*/src` の実装です。テストと `dist/` は除外し、カバレッジの下限は設定していません。
+
+## テストの実行
+
+- `npm test` はビルド後に全テストを実行します。
+- `npm run test:watch` は変更に関連するテストを再実行します。
+- `npm run check` はビルド後に静的チェックと全テストを実行します。
+
+個別に実行する場合は、パッケージの変更をビルドに反映してからテストを指定します。
 
 ```bash
-pnpm test:coverage
-```
-
-Reports go to `coverage/`: text in the terminal, `lcov.info` for tooling, and an
-HTML report to read locally. The directory is ignored by Git, Prettier and
-ESLint.
-
-**No global threshold is enforced,** and none should be added yet. Before the
-document pipeline exists, a percentage would measure how much code exists rather
-than how well it is tested, and it would reward writing tests for trivial code
-over hard code.
-
-Coverage is measured on **source files**, but a cross-package import resolves
-through the dependency's built `dist/`. So a test in `tsumugu` that imports
-`tsumugu-core` does not attribute coverage to `packages/core/src`. This is why
-`tsumugu-core` currently reports zero: its single export is exercised only
-through the compiled CLI. Test a package's code from inside that package, and
-the numbers stay meaningful.
-
-## Commands
-
-| Command              | Use                                                 |
-| -------------------- | --------------------------------------------------- |
-| `pnpm test`          | build, then run everything once                     |
-| `pnpm test:watch`    | build, then re-run affected tests as files change   |
-| `pnpm test:coverage` | build, then run everything with coverage            |
-| `pnpm check`         | formatting, linting, types and tests; the full gate |
-
-All of them build first, because `tests/cli.test.ts` runs real build output.
-`tsc --build` is incremental, so this is cheap after the first run.
-
-To run one file or one package:
-
-```bash
-pnpm exec vitest run tests/workspace.test.ts
-pnpm exec vitest run packages/cli
+npm run build
+npm exec -- vp test tests/workspace.test.ts
+npm exec -- vp test packages/cli
 ```
 
 ## Adding a test

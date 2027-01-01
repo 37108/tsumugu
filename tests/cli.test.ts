@@ -1,7 +1,7 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot } from "./helpers/paths.js";
 import {
@@ -35,7 +35,7 @@ function runCli(
 ): Promise<CommandOutcome> {
   return new Promise((resolve, reject) => {
     // process.execPath is used instead of the linked `tsumugu` bin so the test
-    // does not depend on PATH or on the shell shims pnpm generates on Windows.
+    // does not depend on PATH or on the shell shims npm generates on Windows.
     execFile(
       process.execPath,
       [binPath, ...args],
@@ -66,7 +66,7 @@ beforeAll(async () => {
     await access(binPath);
   } catch (cause) {
     throw new Error(
-      `${binPath} is missing. Run "pnpm build" before running the tests directly, or use "pnpm test", which builds first.`,
+      `${binPath} is missing. Run "npm run build" before running the tests directly, or use "npm test", which builds first.`,
       { cause },
     );
   }

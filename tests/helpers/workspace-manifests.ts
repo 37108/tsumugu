@@ -5,7 +5,7 @@ import { repositoryRoot, toPosixPath } from "./paths.js";
 
 /**
  * Directories that contain workspaces, matching the globs in
- * `pnpm-workspace.yaml`.
+ * `package.json`.
  */
 export const workspaceRoots = ["internal", "packages"] as const;
 

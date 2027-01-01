@@ -1,20 +1,8 @@
 import { execFile } from "node:child_process";
-import { beforeAll, describe, expect, it } from "vitest";
+import { promisify } from "node:util";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot } from "./helpers/paths.js";
-
-/**
- * License compliance for what actually ships.
- *
- * A dependency's license is a term of Tsumugu's own MIT distribution, and a
- * copyleft license arriving through a transitive update is the kind of change
- * a lockfile diff hides in plain sight. This asks pnpm for every production
- * dependency's license and compares against the list below.
- *
- * Production only, on purpose: a GPL-licensed *development* tool is fine — it
- * is used, not distributed — and auditing devDependencies would produce noise
- * that trains people to ignore the check.
- */
 
 /**
  * Licenses Tsumugu may redistribute under.
@@ -35,45 +23,46 @@ const allowed = new Set([
   "Unlicense",
 ]);
 
-let byLicense: Readonly<Record<string, readonly { name: string }[]>>;
+interface Component {
+  name: string;
+  version: string;
+  licenses?: { license?: { id?: string }; expression?: string }[];
+}
+
+let components: Component[];
 
 beforeAll(async () => {
-  byLicense = await new Promise((resolve, reject) => {
-    execFile(
-      "pnpm",
-      ["licenses", "list", "--prod", "--json"],
-      // The shell is for Windows, where pnpm is a .cmd shim that Node
-      // refuses to spawn directly.
-      { cwd: repositoryRoot, shell: process.platform === "win32" },
-      (error, stdout) => {
-        if (error !== null) {
-          reject(new Error(`pnpm licenses failed: ${error.message}`));
-          return;
-        }
-        resolve(JSON.parse(stdout) as typeof byLicense);
-      },
-    );
-  });
+  const { stdout } = await promisify(execFile)(
+    "npm",
+    ["run", "--silent", "sbom", "--", "--output-file", "-"],
+    { cwd: repositoryRoot, shell: process.platform === "win32" },
+  );
+  const sbom = JSON.parse(stdout) as {
+    specVersion: string;
+    components: Component[];
+  };
+  expect(sbom.specVersion).toBe("1.7");
+  components = sbom.components;
 }, 60_000);
 
 describe("production dependency licenses", () => {
-  it("finds dependencies to audit", () => {
-    // A broken invocation would report an empty set and look like a pass.
-    expect(Object.keys(byLicense).length).toBeGreaterThan(0);
-    expect(byLicense["MIT"]?.length ?? 0).toBeGreaterThan(0);
+  it("includes production dependencies shared with dev tools", () => {
+    const names = components.map(({ name }) => name);
+    expect(names).toEqual(
+      expect.arrayContaining(["esbuild", "yaml", "preact"]),
+    );
+    expect(names).not.toContain("vite-plus");
   });
 
   it("ships nothing outside the allowed list", () => {
-    const violations = Object.entries(byLicense)
-      .filter(([license]) => !allowed.has(license))
-      .map(
-        ([license, packages]) =>
-          `${license}: ${packages.map((entry) => entry.name).join(", ")}`,
-      );
+    const violations = components.flatMap(({ name, version, licenses }) => {
+      if (!licenses?.length) return [`${name}@${version}: unknown`];
+      return licenses
+        .map((entry) => entry.license?.id ?? entry.expression ?? "unknown")
+        .filter((license) => !allowed.has(license))
+        .map((license) => `${name}@${version}: ${license}`);
+    });
 
-    // A new license is not automatically wrong — it is automatically a
-    // decision. Review it, then either replace the dependency or add the
-    // license above with a comment saying why it is compatible.
     expect(violations).toEqual([]);
   });
 });

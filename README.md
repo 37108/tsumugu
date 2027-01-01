@@ -81,12 +81,13 @@ release is documented in
 
 ## Development
 
-Node.js 24+, pnpm pinned via `packageManager`:
+開発には Node.js 24.11 以降の 24 系または 26 以上と npm を使います。
+Vite+ は開発依存に含まれます。
 
 ```bash
-pnpm install
-pnpm check        # the same gate CI runs
-pnpm docs         # serve this repository's own documentation with itself
+npm ci
+npm run check
+npm run docs
 ```
 
 Start with [`docs/index.md`](docs/index.md). It links to the usage guides,

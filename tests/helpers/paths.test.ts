@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { repositoryRoot, toPosixPath } from "./paths.js";
 
@@ -46,7 +46,7 @@ describe("repositoryRoot", () => {
   it("resolves to the directory holding the workspace definition", () => {
     // Derived from this file's location rather than the working directory, so
     // it must hold no matter where the runner was started.
-    expect(existsSync(path.join(repositoryRoot, "pnpm-workspace.yaml"))).toBe(
+    expect(existsSync(path.join(repositoryRoot, "package-lock.json"))).toBe(
       true,
     );
     expect(existsSync(path.join(repositoryRoot, "package.json"))).toBe(true);

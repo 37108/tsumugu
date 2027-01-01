@@ -609,7 +609,11 @@ export async function createSite(options: BuildOptions): Promise<Site> {
       }
     }
 
-    const nextRouteSignature = JSON.stringify([...routes.entries()].sort());
+    const nextRouteSignature = JSON.stringify(
+      [...routes.entries()].sort(([left], [right]) =>
+        left < right ? -1 : left > right ? 1 : 0,
+      ),
+    );
     if (nextRouteSignature !== routeSignature) {
       prepared.clear();
       routeSignature = nextRouteSignature;

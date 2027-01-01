@@ -19,7 +19,7 @@ import {
  */
 
 /** Minimum supported Node.js version, as declared in `engines.node`. */
-const nodeEngineRange = ">=24.0.0";
+const nodeEngineRange = ">=26.0.0";
 
 /** The pinned package manager must name an exact npm version, never a range. */
 const pinnedPackageManagerPattern = /^npm@\d+\.\d+\.\d+$/;
@@ -62,9 +62,9 @@ beforeAll(async () => {
 });
 
 describe("Node.js baseline", () => {
-  it("requires a development runtime supported by Vite+", () => {
+  it("uses the same Node.js baseline for development and publication", () => {
     const engines = rootManifest["engines"];
-    expect(engines).toEqual({ node: "^24.11.0 || >=26.0.0" });
+    expect(engines).toEqual({ node: nodeEngineRange });
   });
 
   it("declares the same minimum in every publishable package", () => {
@@ -144,7 +144,7 @@ describe("documentation", () => {
   });
 
   it("documents the minimum Node.js version that the manifests declare", () => {
-    // nodeEngineRange is ">=24.0.0"; the document states the bare version.
+    // nodeEngineRange is ">=26.0.0"; the document states the bare version.
     const minimum = nodeEngineRange.replace(/^[^\d]*/, "");
     expect(policy).toContain(minimum);
   });

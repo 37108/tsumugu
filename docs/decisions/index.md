@@ -38,7 +38,7 @@ Do not delete or rewrite a superseded ADR. Change its status to
 
 | ADR                                            | Decision                                                                         |
 | ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| [1](0001-runtime-and-package-compatibility.md) | Node 24+, ESM only, TypeScript builds to `dist/`                                 |
+| [1](0001-runtime-and-package-compatibility.md) | ESM only, TypeScript builds to `dist/`, original Node.js baseline                |
 | [2](0002-canonical-document-model.md)          | documents are staged immutable values with branded path types                    |
 | [3](0003-live-reload-script-policy.md)         | one hash-pinned script for live reload, development only                         |
 | [4](0004-client-side-search.md)                | the page client (search, copy) ships on every page, by hash                      |
@@ -49,6 +49,7 @@ Do not delete or rewrite a superseded ADR. Change its status to
 | [9](0009-diagrams-drawn-at-build-time.md)      | Tsumugu draws a Mermaid subset itself, at build time, with no dependency         |
 | [10](0010-api-descriptions-claimed-by-name.md) | OpenAPI descriptions are documents, claimed by file name                         |
 | [11](0011-npm-and-vite-plus.md)                | Use npm workspaces and Vite+ for development and release builds                  |
+| [12](0012-node-26.md)                          | Require Node.js 26 for published packages, development and CI                    |
 
 `tests/decisions.test.ts` checks that every record in this directory appears in
 the index and that every index entry resolves to a file.

@@ -1,6 +1,6 @@
 {
   "name": "tsumugu-build",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "description": "Static build adapter for Tsumugu. Writes the pages, assets and generated files a server would have served.",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "directory": "packages/build"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "exports": {
     ".": {
@@ -29,7 +29,7 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "tsumugu-core": "0.12.0"
+    "tsumugu-core": "0.13.0"
   },
   "devDependencies": {
     "@tsumugu/internal-tsconfig": "0.1.0"

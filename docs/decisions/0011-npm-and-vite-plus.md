@@ -1,6 +1,6 @@
 # 11. Use npm workspaces and Vite+ for development and release builds
 
-- **Status:** Accepted
+- **Status:** Accepted (Node.js baseline superseded by [ADR 12](0012-node-26.md))
 - **Date:** 2027-01-01
 - **Supersedes:** The development tooling and package management decisions in [ADR 1](0001-runtime-and-package-compatibility.md).
 

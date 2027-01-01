@@ -2,6 +2,10 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { listSourceFiles, readImportReferences } from "./helpers/imports.js";
+import {
+  withTemporaryDirectory,
+  writeFiles,
+} from "./helpers/temporary-directory.js";
 import { repositoryRoot, toPosixPath } from "./helpers/paths.js";
 import {
   readWorkspaceManifests,
@@ -183,6 +187,32 @@ beforeAll(async () => {
   }
 
   violations = found;
+});
+
+it("finds literal module references and ignores comments and strings", async () => {
+  await withTemporaryDirectory(async (directory) => {
+    await writeFiles(directory, {
+      "example.ts": [
+        "// import 'ignored';",
+        `const label = "import 'ignored'";`,
+        "import type { X } from 'types';",
+        "export * from 'all';",
+        "export { y } from 'named';",
+        "type T = import('type').T;",
+        "const lazy = import('lazy');",
+        "const computed = import(label);",
+      ].join("\n"),
+    });
+    expect(
+      await readImportReferences(path.join(directory, "example.ts")),
+    ).toEqual([
+      { specifier: "types", line: 3 },
+      { specifier: "all", line: 4 },
+      { specifier: "named", line: 5 },
+      { specifier: "type", line: 6 },
+      { specifier: "lazy", line: 7 },
+    ]);
+  });
 });
 
 describe("import boundaries", () => {

@@ -150,6 +150,19 @@ const project = {
 };
 
 describe("accessibility", () => {
+  it("preserves markup-like titles as text through the DOM round trip", async () => {
+    const title = `A & B </TiTlE><span id="from-title">text</span> &lt;`;
+    const { html } = serializeDocument(element("main", {}, "Body"), {
+      title,
+      lang: "en",
+    });
+    await auditHtml(html);
+    expect(document.title).toBe(title);
+    expect(document.querySelectorAll("title")).toHaveLength(1);
+    expect(document.getElementById("from-title")).toBeNull();
+    expect(document.body.textContent).toBe("Body");
+  });
+
   it("finds no violations on a document page", async () => {
     const results = await audit(project, "guide/setup");
 

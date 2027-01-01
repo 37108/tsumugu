@@ -31,6 +31,6 @@ body:
     attributes:
       label: Versions
       description: "`tsumugu --version`, `node --version`, and your operating system."
-      placeholder: tsumugu 0.1.0, Node 24.2.0, macOS 15
+      placeholder: tsumugu 0.1.0, Node 26.0.0, macOS 15
     validations:
       required: true

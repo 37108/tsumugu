@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import ts from "typescript";
+import { parseSync, Visitor } from "vite-plus";
 
 import { toPosixPath } from "./paths.js";
 // listFiles is a general directory walk that happens to live beside the
@@ -14,27 +14,38 @@ export interface ImportReference {
   readonly line: number;
 }
 
-/**
- * Extracts every module specifier a file references.
- *
- * `ts.preProcessFile` is TypeScript's own lightweight scanner. It is used here
- * instead of a regular expression because it understands the language: it picks
- * up static imports, `import type`, `export ... from`, and dynamic `import()`,
- * while ignoring anything that merely looks like an import inside a comment or
- * a string literal. A regular expression would report both false positives and
- * false negatives, and a boundary check that cries wolf gets disabled.
- */
 export async function readImportReferences(
   file: string,
 ): Promise<ImportReference[]> {
   const text = await readFile(file, "utf8");
-  const { importedFiles } = ts.preProcessFile(text, true, true);
+  const { program, errors } = parseSync(file, text);
+  if (errors.length > 0) {
+    throw new Error(`Cannot parse ${file}: ${errors[0]?.message}`);
+  }
 
-  return importedFiles.map((imported) => ({
-    specifier: imported.fileName,
-    // preProcessFile reports character offsets; convert to a line number.
-    line: text.slice(0, imported.pos).split("\n").length,
-  }));
+  const references: ImportReference[] = [];
+  function record(source: { value: string; start: number }) {
+    references.push({
+      specifier: source.value,
+      line: text.slice(0, source.start).split("\n").length,
+    });
+  }
+
+  new Visitor({
+    ImportDeclaration: ({ source }) => record(source),
+    ExportAllDeclaration: ({ source }) => record(source),
+    ExportNamedDeclaration: ({ source }) => {
+      if (source) record(source);
+    },
+    TSImportType: ({ source }) => record(source),
+    TSExternalModuleReference: ({ expression }) => record(expression),
+    ImportExpression: ({ source }) => {
+      if (source.type === "Literal" && typeof source.value === "string") {
+        record({ value: source.value, start: source.start });
+      }
+    },
+  }).visit(program);
+  return references;
 }
 
 /**

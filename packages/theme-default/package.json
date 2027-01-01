@@ -1,6 +1,6 @@
 {
   "name": "tsumugu-theme-default",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "description": "The default Tsumugu theme. Renders Semantic AST nodes as accessible, readable HTML with a stylesheet it owns.",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "directory": "packages/theme-default"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "exports": {
     ".": {
@@ -29,7 +29,7 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "tsumugu-core": "0.12.0"
+    "tsumugu-core": "0.13.0"
   },
   "devDependencies": {
     "@tsumugu/internal-tsconfig": "0.1.0"

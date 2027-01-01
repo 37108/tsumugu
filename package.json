@@ -37,7 +37,7 @@
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
-    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/cli": "^4.3.5",
     "@tsumugu/internal-tsconfig": "*",
     "@types/jsdom": "^28.0.3",
     "@types/node": "^26.1.1",

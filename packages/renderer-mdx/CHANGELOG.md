@@ -1,5 +1,14 @@
 # tsumugu-renderer-mdx
 
+## 0.12.1
+
+### Patch Changes
+
+- ff15394: Fix rendering MDX files outside the project with `--trust` when npm hoists Preact or its server renderer.
+  - tsumugu-core@0.12.1
+  - tsumugu-renderer-html@0.12.1
+  - tsumugu-renderer-markdown@0.12.1
+
 ## 0.12.0
 
 ### Patch Changes

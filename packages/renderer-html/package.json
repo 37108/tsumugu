@@ -1,6 +1,6 @@
 {
   "name": "tsumugu-renderer-html",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "type": "module",
   "description": "HTML renderer for Tsumugu. Converts complete HTML documents and fragments into the Semantic Document AST.",
   "license": "MIT",
@@ -29,7 +29,7 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "tsumugu-core": "0.12.0",
+    "tsumugu-core": "0.12.1",
     "hast-util-from-html": "^2.0.3"
   },
   "devDependencies": {

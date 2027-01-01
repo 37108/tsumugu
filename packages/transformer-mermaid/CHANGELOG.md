@@ -1,5 +1,11 @@
 # tsumugu-transformer-mermaid
 
+## 0.12.1
+
+### Patch Changes
+
+- tsumugu-core@0.12.1
+
 ## 0.12.0
 
 ### Patch Changes
@@ -49,6 +55,7 @@
   uninstallable too.
 
   Nothing in either package's code changed.
+
   - tsumugu-core@0.7.1
 
 ## 0.7.0

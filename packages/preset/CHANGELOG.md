@@ -1,5 +1,17 @@
 # tsumugu-preset
 
+## 0.12.1
+
+### Patch Changes
+
+- tsumugu-core@0.12.1
+- tsumugu-renderer-html@0.12.1
+- tsumugu-renderer-markdown@0.12.1
+- tsumugu-renderer-openapi@0.12.1
+- tsumugu-theme-default@0.12.1
+- tsumugu-transformer-highlight@0.12.1
+- tsumugu-transformer-mermaid@0.12.1
+
 ## 0.12.0
 
 ### Patch Changes
